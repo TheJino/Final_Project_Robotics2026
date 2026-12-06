@@ -1,0 +1,2 @@
+tags_collected, collisions_in_seconds, time_in_minutes, random_seed
+62, 2906.47, 12, 1
