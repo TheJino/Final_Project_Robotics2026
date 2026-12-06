@@ -1,0 +1,379 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 16cf649..bc2959e 100755
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,20 +1,18 @@
+-cmake_minimum_required(VERSION 2.8.12)
++cmake_minimum_required(VERSION 3.8)
+ project(CPFA-ARGoS)
+ 
+-# For verbose output
+-set(CMAKE_VERBOSE_MAKEFILE ON)
++# Verbose output can be enabled with cmake --log-level=VERBOSE if needed.
++# Keep the default quiet so experiment builds are easier to read.
+ 
+-#CMAKE_BUILD_TYPE(Release)
+-#ARGOS_BUILD_NATTIVE(ON)
+-
+-##
+-## Get the Git hash for this code
+-##
++# -----------------------------------------------------------------------------
++# Git identity baked into the controller (used in optional results filenames)
++# -----------------------------------------------------------------------------
+ execute_process(
+   COMMAND git rev-parse --abbrev-ref HEAD
+   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+   OUTPUT_VARIABLE GIT_BRANCH
+   OUTPUT_STRIP_TRAILING_WHITESPACE
++  ERROR_QUIET
+ )
+ 
+ execute_process(
+@@ -22,73 +20,59 @@ execute_process(
+   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+   OUTPUT_VARIABLE GIT_COMMIT_HASH
+   OUTPUT_STRIP_TRAILING_WHITESPACE
++  ERROR_QUIET
+ )
+ 
+-# Pass the git hash to the compiler
++if(NOT GIT_BRANCH)
++  set(GIT_BRANCH "unknown")
++endif()
++if(NOT GIT_COMMIT_HASH)
++  set(GIT_COMMIT_HASH "unknown")
++endif()
++
+ add_definitions("-DGIT_COMMIT_HASH=\"${GIT_COMMIT_HASH}\"")
+ add_definitions("-DGIT_BRANCH=\"${GIT_BRANCH}\"")
+ 
+-# Use C+11
+-if (NOT APPLE)
+-set(CMAKE_CXX_FLAGS "-std=c++0x")
+-endif()
++# Modern ARGoS (3.0.0-beta59) is C++17. Do not force -std=c++0x; that flag
++# used to overwrite CMAKE_CXX_FLAGS and break the build on current GCC.
++set(CMAKE_CXX_STANDARD 17)
++set(CMAKE_CXX_STANDARD_REQUIRED ON)
++set(CMAKE_CXX_EXTENSIONS OFF)
+ 
+ # Deactivate RPATH for MacOSX.
+-if (APPLE)
+-set(CMAKE_MACOSX_RPATH 0)
++if(APPLE)
++  set(CMAKE_MACOSX_RPATH 0)
+ endif()
+ 
+-# Set the path where CMake will find additional scripts.
+-set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${CMAKE_SOURCE_DIR}/cmake)
+-
+-# Find the ARGoS package.
+-find_package(PkgConfig)
+-pkg_check_modules(ARGOS REQUIRED argos3_simulator)
+-set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${ARGOS_PREFIX}/share/argos3/cmake)
+-
+-# Check for required libraries to compile code depending on Qt and OpenGL.
+-include(ARGoSCheckQTOpenGL)
+-
+-# Find the ARGoS package
+-find_package(PkgConfig)
+-pkg_check_modules(ARGOS REQUIRED argos3_simulator)
+-set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${ARGOS_PREFIX}/share/argos3/cmake)
+-
+-# Find the GSL package.
+-# find_package(GSL REQUIRED)
+-
+-# Find the LUA package.
+-find_package(Lua52 REQUIRED)
+-
+-# Set ARGoS include directory.
+-#include_directories(${CMAKE_SOURCE_DIR} ${ARGOS_INCLUDE_DIRS} ${GSL_INCLUDE_DIR} ${LUA_INCLUDE_DIR} source)
+-include_directories(${CMAKE_SOURCE_DIR} ${ARGOS_INCLUDE_DIRS} ${LUA_INCLUDE_DIR} source)
++# Locate ARGoS. Official packages install ARGoSConfig.cmake here:
++#   /usr/local/share/argos3/cmake
++# which is not always on CMake's default search path.
++if(NOT ARGoS_DIR AND EXISTS "/usr/local/share/argos3/cmake/ARGoSConfig.cmake")
++  set(ARGoS_DIR "/usr/local/share/argos3/cmake")
++endif()
+ 
+-link_directories(${ARGOS_LIBRARY_DIRS} build)
++find_package(ARGoS REQUIRED)
++include_directories(${CMAKE_SOURCE_DIR} ${ARGOS_INCLUDE_DIRS} source)
++link_directories(${ARGOS_LIBRARY_DIR})
+ 
+-# Descend into the source code directory and build the CPFA libraries. This is all that's needed to run experiments.
++# Descend into the source code directory and build the CPFA libraries.
++# This is all that's needed to run experiments (the GA evolver is optional).
+ add_subdirectory(source)
+ 
+-# Only build the evolver program if selected.
+-if (BUILD_EVOLVER)
+-
+-# Check for the MPI package.
+-find_package(MPI REQUIRED)
+-include_directories(${MPI_INCLUDE_PATH})
+-
+-# Find the boost filesystem package.
+-find_package( Boost REQUIRED COMPONENTS system filesystem )
+-include_directories( ${Boost_INCLUDE_DIRS} )
+-
+-# Specify the evolver program as a compile target.
+-add_executable(cpfa_evolver source/evolver.cpp)
+-
+-# Specify the libraries needed to compile the evolver.
+-target_link_libraries(cpfa_evolver CPFA_controller
+-				   CPFA_loop_functions
+-				   GA-MPI   
+-				   ${MPI_LIBRARIES}
+-		   		   ${Boost_LIBRARIES}
+-				   argos3core_simulator)
+-else()
++# Only build the evolver program if selected. Off by default because it
++# requires MPI, which is not needed for Phase 3 experiment runs.
++if(BUILD_EVOLVER)
++  find_package(MPI REQUIRED)
++  include_directories(${MPI_INCLUDE_PATH})
++  find_package(Boost REQUIRED COMPONENTS system filesystem)
++  include_directories(${Boost_INCLUDE_DIRS})
++  add_executable(cpfa_evolver source/evolver.cpp)
++  target_link_libraries(cpfa_evolver
++    CPFA_controller
++    CPFA_loop_functions
++    GA-MPI
++    ${MPI_LIBRARIES}
++    ${Boost_LIBRARIES}
++    argos3core_simulator
++  )
+ endif()
+diff --git a/build.sh b/build.sh
+index 29f9230..c1d35a5 100755
+--- a/build.sh
++++ b/build.sh
+@@ -1,19 +1,27 @@
+ #!/bin/bash
+-#if [ "$1" = "clean" ]; then
+-    echo "Deleting and recreating the build directory "
+-    rm -rf build
+-    mkdir build
+-#fi
++# Build CPFA-ARGoS against the system ARGoS install.
++# Usage: ./build.sh [Release|Debug] [jobs]
++# Default is Release (faster for batch experiments). Pass Debug for dev.
++set -euo pipefail
+ 
+-cd build
++ROOT="$(cd "$(dirname "$0")" && pwd)"
++cd "$ROOT"
++
++BUILD_TYPE="${1:-Release}"
++JOBS="${2:-$(nproc)}"
+ 
+-echo "Configuring Makefiles with CMAKE..."
+-cmake -DBUILD_EVOLVER=NO -DCMAKE_BUILD_TYPE=Debug .. 
++mkdir -p build
++cd build
+ 
+-echo "Making..."
+-make
++ARGOS_DIR_ARG=()
++if [[ -f /usr/local/share/argos3/cmake/ARGoSConfig.cmake ]]; then
++  ARGOS_DIR_ARG=(-DARGoS_DIR=/usr/local/share/argos3/cmake)
++fi
+ 
+-cd ..
++echo "Configuring with CMAKE (BUILD_TYPE=${BUILD_TYPE})..."
++cmake -DBUILD_EVOLVER=NO -DCMAKE_BUILD_TYPE="${BUILD_TYPE}" "${ARGOS_DIR_ARG[@]}" ..
+ 
+-echo "Finished."
++echo "Building with ${JOBS} jobs..."
++cmake --build . -j"${JOBS}"
+ 
++echo "Finished. Libraries are in build/source/CPFA/"
+diff --git a/source/Base/BaseController.cpp b/source/Base/BaseController.cpp
+index 0aa72e0..e809b37 100644
+--- a/source/Base/BaseController.cpp
++++ b/source/Base/BaseController.cpp
+@@ -1,4 +1,5 @@
+ #include "BaseController.h"
++#include <argos3/core/simulator/physics_engine/physics_engine.h>
+ #include <random>
+ 
+ using namespace std;
+@@ -431,11 +432,13 @@ size_t BaseController::SimulationTick() {
+ }
+ 
+ size_t BaseController::SimulationTicksPerSecond() {
+-	return LF.GetSimulator().GetPhysicsEngine("default").GetInverseSimulationClockTick();
++	// Use the static clock API. Looking up a physics engine by the legacy id
++	// "default" fails on current ARGoS, where the XML engine id is "dyn2d".
++	return static_cast<size_t>(argos::CPhysicsEngine::GetInverseSimulationClockTick());
+ }
+ 
+ argos::Real BaseController::SimulationSecondsPerTick() {
+-	return LF.GetSimulator().GetPhysicsEngine("default").GetSimulationClockTick();
++	return argos::CPhysicsEngine::GetSimulationClockTick();
+ }
+ 
+ argos::Real BaseController::SimulationTimeInSeconds() {
+diff --git a/source/CPFA/CMakeLists.txt b/source/CPFA/CMakeLists.txt
+index 428c868..0a03f3c 100644
+--- a/source/CPFA/CMakeLists.txt
++++ b/source/CPFA/CMakeLists.txt
+@@ -1,12 +1,13 @@
+-
+ ###############################################
+ # define shared object files
+ ###############################################
+ 
+ set(loop_source_files CPFA_loop_functions.h CPFA_loop_functions.cpp)
+ 
+-if (ARGOS_COMPILE_QTOPENGL)
+-   set(loop_source_files ${loop_source_files} CPFA_qt_user_functions.h CPFA_qt_user_functions.cpp)
++# Older releases used ARGOS_COMPILE_QTOPENGL. Current ARGoSConfig.cmake
++# exposes ARGOS_QTOPENGL_FOUND after find_package(ARGoS).
++if(ARGOS_QTOPENGL_FOUND)
++  set(loop_source_files ${loop_source_files} CPFA_qt_user_functions.h CPFA_qt_user_functions.cpp)
+ endif()
+ 
+ add_library(CPFA_loop_functions SHARED ${loop_source_files})
+@@ -21,25 +22,25 @@ add_library(CPFA_controller     SHARED CPFA_controller.h
+ ###############################################
+ 
+ target_link_libraries(
+-		      CPFA_controller
+-                      BaseController
+-                      Pheromone
+-		      )
+-
+-set( loop_libraries CPFA_controller
+-                    argos3core_simulator
+-                    argos3plugin_simulator_entities
+-                    argos3plugin_simulator_footbot
+-                    argos3plugin_simulator_genericrobot
+-		    )
+-
+-if (ARGOS_COMPILE_QTOPENGL)
+-   set(loop_libraries ${loop_libraries} 
+-   		      argos3plugin_simulator_qtopengl
+-		      ${QT_LIBRARIES}
+-		      ${GLUT_LIBRARY}
+-		      ${OPENGL_LIBRARY}
+-		      )
++  CPFA_controller
++  BaseController
++  Pheromone
++)
++
++set(loop_libraries
++  CPFA_controller
++  argos3core_simulator
++  argos3plugin_simulator_entities
++  argos3plugin_simulator_footbot
++  argos3plugin_simulator_genericrobot
++)
++
++if(ARGOS_QTOPENGL_FOUND)
++  set(loop_libraries
++    ${loop_libraries}
++    argos3plugin_simulator_qtopengl
++    ${ARGOS_QTOPENGL_LIBRARIES}
++  )
+ endif()
+ 
+-target_link_libraries( CPFA_loop_functions ${loop_libraries} )
++target_link_libraries(CPFA_loop_functions ${loop_libraries})
+diff --git a/source/CPFA/CPFA_loop_functions.cpp b/source/CPFA/CPFA_loop_functions.cpp
+index 960dd93..2be6407 100644
+--- a/source/CPFA/CPFA_loop_functions.cpp
++++ b/source/CPFA/CPFA_loop_functions.cpp
+@@ -1,8 +1,9 @@
+ #include "CPFA_loop_functions.h"
++#include <argos3/core/simulator/physics_engine/physics_engine.h>
+ 
+ CPFA_loop_functions::CPFA_loop_functions() :
+ 	RNG(argos::CRandom::CreateRNG("argos")),
+-	MaxSimTime(3600 * GetSimulator().GetPhysicsEngine("dyn2d").GetInverseSimulationClockTick()),
++	MaxSimTime(0),
+ 	ResourceDensityDelay(0),
+ 	RandomSeed(GetSimulator().GetRandomSeed()),
+ 	SimCounter(0),
+@@ -56,7 +57,7 @@ void CPFA_loop_functions::Init(argos::TConfigurationNode &node) {
+ 
+ 	argos::GetNodeAttribute(settings_node, "MaxSimTimeInSeconds", MaxSimTime);
+ 
+-	MaxSimTime *= GetSimulator().GetPhysicsEngine("dyn2d").GetInverseSimulationClockTick();
++	MaxSimTime *= static_cast<size_t>(argos::CPhysicsEngine::GetInverseSimulationClockTick());
+ 
+ 	argos::GetNodeAttribute(settings_node, "MaxSimCounter", MaxSimCounter);
+ 	argos::GetNodeAttribute(settings_node, "VariableFoodPlacement", VariableFoodPlacement);
+@@ -70,9 +71,11 @@ void CPFA_loop_functions::Init(argos::TConfigurationNode &node) {
+ 	argos::GetNodeAttribute(settings_node, "ClusterWidthX", ClusterWidthX);
+ 	argos::GetNodeAttribute(settings_node, "ClusterLengthY", ClusterLengthY);
+ 	argos::GetNodeAttribute(settings_node, "FoodRadius", FoodRadius);
++	argos::GetNodeAttribute(settings_node, "NestRadius", NestRadius);
+ 	argos::GetNodeAttribute(settings_node, "NestElevation", NestElevation);
+-	
+-	FoodRadiusSquared = FoodRadius*FoodRadius;
++
++	FoodRadiusSquared = FoodRadius * FoodRadius;
++	NestRadiusSquared = NestRadius * NestRadius;
+ 
+     //Number of distributed foods
+     if (FoodDistribution == 1){
+@@ -178,7 +181,12 @@ bool CPFA_loop_functions::IsExperimentFinished() {
+ }
+ 
+ void CPFA_loop_functions::PostExperiment() {
+-	if (PrintFinalScore == 1) printf("%f, %f\n", getSimTimeInSeconds(), score);
++	if (PrintFinalScore == 1) {
++		const argos::Real t = getSimTimeInSeconds();
++		printf("%f, %f\n", t, score);
++		printf("CPFA_RESULT sim_time=%f resources_collected=%f\n", t, score);
++		fflush(stdout);
++	}
+ }
+ 
+ argos::CColor CPFA_loop_functions::GetFloorColor(const argos::CVector2 &c_pos_on_floor) {
+@@ -187,11 +195,12 @@ argos::CColor CPFA_loop_functions::GetFloorColor(const argos::CVector2 &c_pos_on
+ 
+ void CPFA_loop_functions::UpdatePheromoneList() {
+ 	// Return if this is not a tick that lands on a 0.5 second interval
+-	if ((int)(GetSpace().GetSimulationClock()) % ((int)(GetSimulator().GetPhysicsEngine("dyn2d").GetInverseSimulationClockTick()) / 2) != 0) return;
++	const int ticks_per_second = static_cast<int>(argos::CPhysicsEngine::GetInverseSimulationClockTick());
++	if ((int)(GetSpace().GetSimulationClock()) % (ticks_per_second / 2) != 0) return;
+ 	
+ 	std::vector<Pheromone> new_p_list; 
+ 
+-	argos::Real t = GetSpace().GetSimulationClock() / GetSimulator().GetPhysicsEngine("dyn2d").GetInverseSimulationClockTick();
++	argos::Real t = GetSpace().GetSimulationClock() / argos::CPhysicsEngine::GetInverseSimulationClockTick();
+ 
+ 	//ofstream log_output_stream;
+ 	//log_output_stream.open("time.txt", ios::app);
+@@ -470,9 +479,9 @@ double CPFA_loop_functions::getRateOfPheromoneDecay() {
+ }
+ 
+ argos::Real CPFA_loop_functions::getSimTimeInSeconds() {
+-	int ticks_per_second = GetSimulator().GetPhysicsEngine("Default").GetInverseSimulationClockTick();
+-	float sim_time = GetSpace().GetSimulationClock();
+-	return sim_time/ticks_per_second;
++	const argos::Real ticks_per_second = argos::CPhysicsEngine::GetInverseSimulationClockTick();
++	const argos::Real sim_time = static_cast<argos::Real>(GetSpace().GetSimulationClock());
++	return sim_time / ticks_per_second;
+ }
+ 
+ void CPFA_loop_functions::SetTrial(unsigned int v) {
+diff --git a/source/CPFA/CPFA_loop_functions.h b/source/CPFA/CPFA_loop_functions.h
+index 658c584..fa2eb3d 100644
+--- a/source/CPFA/CPFA_loop_functions.h
++++ b/source/CPFA/CPFA_loop_functions.h
+@@ -5,6 +5,9 @@
+ #include <argos3/plugins/robots/foot-bot/simulator/footbot_entity.h>
+ #include <argos3/core/simulator/entity/floor_entity.h>
+ #include <source/CPFA/CPFA_controller.h>
++#include <map>
++#include <string>
++#include <vector>
+ 
+ using namespace argos;
+ using namespace std;

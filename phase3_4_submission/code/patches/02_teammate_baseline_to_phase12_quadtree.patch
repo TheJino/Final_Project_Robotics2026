@@ -1,0 +1,435 @@
+diff --git a/source/Base/CMakeLists.txt b/source/Base/CMakeLists.txt
+index 69f80f5..5fde3b9 100644
+--- a/source/Base/CMakeLists.txt
++++ b/source/Base/CMakeLists.txt
+@@ -11,7 +11,9 @@ add_library(Pheromone      SHARED Pheromone.h
+ 
+ add_library(Nest      SHARED Nest.h
+                                   Nest.cpp)
+-                                  
++
++add_library(QuadTree SHARED QuadTree.h
++                           QuadTree.cpp)                                  
+ ###############################################
+ # link shared object files to dependencies
+ ###############################################
+diff --git a/source/Base/QuadTree.cpp b/source/Base/QuadTree.cpp
+new file mode 100644
+index 0000000..5ea9415
+--- /dev/null
++++ b/source/Base/QuadTree.cpp
+@@ -0,0 +1,131 @@
++#include "QuadTree.h"
++#include <algorithm>
++
++QuadTree::QuadTree(double minX, double maxX,
++                   double minY, double maxY,
++                   int depth)
++    : minX(minX), maxX(maxX),
++      minY(minY), maxY(maxY),
++      depth(depth) {
++}
++
++bool QuadTree::Contains(double x, double y) const {
++
++    return x >= minX && x <= maxX &&
++           y >= minY && y <= maxY;
++}
++
++void QuadTree::Insert(double x, double y, double time) {
++
++    if (!Contains(x, y))
++        return;
++
++    visitCount++;
++
++    lastVisited = std::max(lastVisited, time);
++
++    if (children[0]) {
++
++        for (auto& child : children) {
++
++            if (child->Contains(x, y)) {
++
++                child->Insert(x, y, time);
++                return;
++            }
++        }
++    }
++
++    if (depth == MAX_DEPTH)
++        return;
++
++    points.push_back({x, y, time});
++
++    if (points.size() >= MAX_POINTS)
++        Subdivide();
++}
++
++void QuadTree::Subdivide() {
++
++    double midX = (minX + maxX) / 2;
++    double midY = (minY + maxY) / 2;
++
++    children[0] = std::make_unique<QuadTree>(
++        minX, midX, minY, midY, depth + 1);
++
++    children[1] = std::make_unique<QuadTree>(
++        midX, maxX, minY, midY, depth + 1);
++
++    children[2] = std::make_unique<QuadTree>(
++        minX, midX, midY, maxY, depth + 1);
++
++    children[3] = std::make_unique<QuadTree>(
++        midX, maxX, midY, maxY, depth + 1);
++
++    for (const auto& point : points) {
++
++        for (auto& child : children) {
++
++            if (child->Contains(point.x, point.y)) {
++
++                child->Insert(
++                    point.x, point.y, point.time);
++
++                break;
++            }
++        }
++    }
++
++    points.clear();
++}
++
++double QuadTree::GetVisitDensity() const {
++
++    double area = (maxX - minX) * (maxY - minY);
++
++    return visitCount / area;
++}
++
++double QuadTree::GetCenterX() const {
++
++    return (minX + maxX) / 2.0;
++}
++
++double QuadTree::GetCenterY() const {
++
++    return (minY + maxY) / 2.0;
++
++}
++
++QuadTree* QuadTree::GetLeastVisitedRegion(double currentTime) {
++
++    if (currentTime < reservedUntil)
++        return nullptr;
++
++    if (!children[0])
++        return this;
++
++    QuadTree* best = nullptr;
++
++    for (auto& child : children) {
++
++        QuadTree* candidate =
++            child->GetLeastVisitedRegion(currentTime);
++
++        if (candidate == nullptr)
++            continue;
++
++        if (best == nullptr ||
++            candidate->GetVisitDensity() <
++            best->GetVisitDensity()) {
++
++            best = candidate;
++        }
++    }
++
++    return best;
++}
++
++void QuadTree::Reserve(double currentTime) {
++    reservedUntil = currentTime + 60.0;
++}
+diff --git a/source/Base/QuadTree.h b/source/Base/QuadTree.h
+new file mode 100644
+index 0000000..c3cc790
+--- /dev/null
++++ b/source/Base/QuadTree.h
+@@ -0,0 +1,60 @@
++#ifndef QUADTREE_H
++#define QUADTREE_H
++
++#include <vector>
++#include <memory>
++
++class QuadTree {
++
++public:
++
++    QuadTree(double minX, double maxX,
++             double minY, double maxY,
++             int depth = 0);
++
++    void Insert(double x, double y, double time);
++
++    bool Contains(double x, double y) const;
++    int GetVisitCount() const {
++	return visitCount;
++}
++    double GetVisitDensity() const;
++
++QuadTree* GetLeastVisitedRegion(double currentTime);
++
++void Reserve(double currentTime);
++
++double GetCenterX() const;
++
++double GetCenterY() const;
++
++
++private:
++
++    struct Point {
++        double x;
++        double y;
++        double time;
++    };
++
++    double minX, maxX;
++    double minY, maxY;
++
++    int depth;
++    int visitCount = 0;
++
++    double lastVisited = 0;
++    double reservedUntil = 0;
++
++    std::vector<Point> points;
++
++    std::unique_ptr<QuadTree> children[4];
++
++    static constexpr int MAX_POINTS = 8;
++    static constexpr int MAX_DEPTH = 5;
++
++    void Subdivide();
++
++};
++
++#endif
+diff --git a/source/CPFA/CMakeLists.txt b/source/CPFA/CMakeLists.txt
+index 9feb190..84f5ea6 100644
+--- a/source/CPFA/CMakeLists.txt
++++ b/source/CPFA/CMakeLists.txt
+@@ -15,15 +15,17 @@ add_library(CPFA_controller     SHARED CPFA_controller.h
+ 
+ ###############################################
+ # link shared object files to dependencies
+-###############################################
++##############################################
+ 
+ target_link_libraries(CPFA_controller
+                       BaseController
+                       Pheromone
+-                      Nest)
++                      Nest
++                      QuadTree)
+ 
+ target_link_libraries(CPFA_loop_functions
+                       CPFA_controller
++		      QuadTree
+                       argos3core_simulator
+                       argos3plugin_simulator_entities
+                       argos3plugin_simulator_footbot
+diff --git a/source/CPFA/CPFA_controller.cpp b/source/CPFA/CPFA_controller.cpp
+index 76301a0..20c7994 100644
+--- a/source/CPFA/CPFA_controller.cpp
++++ b/source/CPFA/CPFA_controller.cpp
+@@ -110,6 +110,8 @@ void CPFA_controller::ControlStep() {
+ }
+ 
+ void CPFA_controller::Reset() {
++isUsingQuadTree = false;
++VisitedLocations.clear();
+  num_targets_collected =0;
+  isHoldingFood   = false;
+     isInformed      = false;
+@@ -269,6 +271,25 @@ void CPFA_controller::Departing()
+     	/* When not informed, continue to travel until randomly switching to the searching state. */
+ 	    if((SimulationTick() % (SimulationTicksPerSecond() / 2)) == 0) {
+ 		       if(isInformed == false){
++		if (isUsingQuadTree) {
++
++    if (distanceToTarget < TargetDistanceTolerance) {
++
++        isUsingQuadTree = false;
++        Stop();
++
++        SearchTime = 0;
++        CPFA_state = SEARCHING;
++
++        travelingTime += SimulationTick() - startTime;
++        startTime = SimulationTick();
++
++        SetIsHeadingToNest(false);
++    }
++
++    return;
++}
++
+ 		           if(SimulationTick()%(5*SimulationTicksPerSecond())==0 && randomNumber < LoopFunctions->ProbabilityOfSwitchingToSearching){
+                  //LOG<<"Switch to search..."<<endl;
+                  Stop();
+@@ -316,6 +337,31 @@ void CPFA_controller::Departing()
+ }
+ 
+ void CPFA_controller::Searching() {
++// Record visited locations once per second.
++if (SimulationTick() % SimulationTicksPerSecond() == 0) {
++
++    argos::CVector2 position = GetPosition();
++
++    bool alreadyVisited = false;
++
++    for (const auto& point : VisitedLocations) {
++
++        if ((position - point.position).Length() < 0.15) {
++
++            alreadyVisited = true;
++            break;
++        }
++    }
++
++    if (!alreadyVisited) {
++
++        VisitedLocations.push_back({
++            position,
++            LoopFunctions->getSimTimeInSeconds()
++        });
++    }
++}
++
+  //LOG<<"Searching..."<<endl;
+ 	// "scan" for food only every half of a second
+ 	if((SimulationTick() % (SimulationTicksPerSecond() / 2)) == 0) {
+@@ -487,6 +533,27 @@ void CPFA_controller::Returning() {
+ 
+ 	// Are we there yet? (To the nest, that is.)
+ 	if(IsInTheNest()) {
++isUsingQuadTree = false;
++                // Share visited locations with the central server.
++for (const auto& point : VisitedLocations) {
++
++    LoopFunctions->VisitationTree.Insert(
++        point.position.GetX(),
++        point.position.GetY(),
++        point.time
++    );
++}
++
++if (!VisitedLocations.empty()) {
++    argos::LOG << "QuadTree Upload: "
++               << VisitedLocations.size()
++               << " | Total Visits: "
++               << LoopFunctions->VisitationTree.GetVisitCount()
++               << std::endl;
++}
++
++VisitedLocations.clear();
++
+ 		// Based on a Poisson CDF, the robot may or may not create a pheromone
+ 	    // located at the last place it picked up food.
+ 	    argos::Real poissonCDF_pLayRate    = GetPoissonCDF(ResourceDensity, LoopFunctions->RateOfLayingPheromone);
+@@ -576,6 +643,37 @@ void CPFA_controller::Returning() {
+ }
+ 
+ void CPFA_controller::SetRandomSearchLocation() {
++isUsingQuadTree = false;
++
++if (LoopFunctions->VisitationTree.GetVisitCount() >= 8 &&
++    RNG->Uniform(argos::CRange<argos::Real>(0.0, 1.0)) < 0.25) {
++
++    double currentTime = LoopFunctions->getSimTimeInSeconds();
++
++QuadTree* region =
++    LoopFunctions->VisitationTree.GetLeastVisitedRegion(currentTime);
++
++    if (region != nullptr) {
++
++	region->Reserve(currentTime);
++
++        argos::CVector2 destination(
++            region->GetCenterX(),
++            region->GetCenterY()
++        );
++
++        isUsingQuadTree = true;
++
++        SetIsHeadingToNest(true);
++        SetTarget(destination);
++
++        argos::LOG << "QuadTree Destination: "
++                   << destination << std::endl;
++
++        return;
++    }
++}
++
+ 	argos::Real random_wall = RNG->Uniform(argos::CRange<argos::Real>(0.0, 1.0));
+ 	argos::Real x = 0.0, y = 0.0;
+ 
+diff --git a/source/CPFA/CPFA_controller.h b/source/CPFA/CPFA_controller.h
+index 6f3dc80..7b4ac49 100644
+--- a/source/CPFA/CPFA_controller.h
++++ b/source/CPFA/CPFA_controller.h
+@@ -52,12 +52,19 @@ class CPFA_controller : public BaseController {
+ 
+ 		/* robot position variables */
+ 		argos::CVector2 SiteFidelityPosition;
++		struct VisitedPoint {
++   		 argos::CVector2 position;
++   		 double time;
++						};
++
++std::vector<VisitedPoint> VisitedLocations;
+   bool			 updateFidelity; //qilu 09/07/2016
+   
+ 		vector<CRay3> myTrail;
+ 		CColor        TrailColor;
+ 
+ 		bool isInformed;
++		bool isUsingQuadTree = false;
+ 		bool isHoldingFood;
+ 		bool isUsingSiteFidelity;
+ 		bool isGivingUpSearch;
+diff --git a/source/CPFA/CPFA_loop_functions.cpp b/source/CPFA/CPFA_loop_functions.cpp
+index 7109c28..bdb44b6 100644
+--- a/source/CPFA/CPFA_loop_functions.cpp
++++ b/source/CPFA/CPFA_loop_functions.cpp
+@@ -135,6 +135,7 @@ void CPFA_loop_functions::Init(argos::TConfigurationNode &node) {
+ 
+ 
+ void CPFA_loop_functions::Reset() {
++           VisitationTree = QuadTree(-5.0, 5.0, -5.0, 5.0);
+ 	   if(VariableFoodPlacement == 0) {
+ 		      RNG->Reset();
+ 	   }
+diff --git a/source/CPFA/CPFA_loop_functions.h b/source/CPFA/CPFA_loop_functions.h
+index acf1329..5c5affe 100644
+--- a/source/CPFA/CPFA_loop_functions.h
++++ b/source/CPFA/CPFA_loop_functions.h
+@@ -1,6 +1,7 @@
+ #ifndef CPFA_LOOP_FUNCTIONS_H
+ #define CPFA_LOOP_FUNCTIONS_H
+ 
++#include <source/Base/QuadTree.h>
+ #include <argos3/core/simulator/loop_functions.h>
+ #include <argos3/plugins/robots/foot-bot/simulator/footbot_entity.h>
+ #include <argos3/core/simulator/entity/floor_entity.h>
+@@ -113,6 +114,7 @@ class CPFA_loop_functions : public argos::CLoopFunctions
+ 		argos::Real SearchRadiusSquared;
+ 
+ 		/* list variables for food & pheromones */
++                QuadTree VisitationTree{-5.0, 5.0, -5.0, 5.0};
+ 		std::vector<argos::CVector2> FoodList;
+ 		std::vector<argos::CColor>   FoodColoringList;
+ 		vector<argos::CVector2> CollectedFoodList;

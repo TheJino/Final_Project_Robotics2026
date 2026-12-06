@@ -1,0 +1,401 @@
+run,structure,distribution,N,query_ns,insert_ns,visited_per_query,visited_unit,tree_nodes,tree_leaves,tree_maxdepth
+1,quadtree_teammate,uniform,100,533.2,95.47,41,nodes,41,31,3
+1,quadtree_pruned_HYPOTHETICAL,uniform,100,16.2,77.11,13,nodes,41,31,3
+1,grid_32x32,uniform,100,785.8,4.84,1024,cells,0,0,0
+1,linear_scan,uniform,100,1215.3,5.76,100,points(+1024 cells),0,0,0
+1,quadtree_teammate,uniform,200,423.9,58.42,81,nodes,81,61,3
+1,quadtree_pruned_HYPOTHETICAL,uniform,200,9.2,71.67,13,nodes,81,61,3
+1,grid_32x32,uniform,200,893.2,5.85,1024,cells,0,0,0
+1,linear_scan,uniform,200,1588.3,7.74,200,points(+1024 cells),0,0,0
+1,quadtree_teammate,uniform,600,1423.6,101.09,265,nodes,265,199,4
+1,quadtree_pruned_HYPOTHETICAL,uniform,600,11.7,100.64,17,nodes,265,199,4
+1,grid_32x32,uniform,600,782.5,4.03,1024,cells,0,0,0
+1,linear_scan,uniform,600,3622.2,7.35,600,points(+1024 cells),0,0,0
+1,quadtree_teammate,uniform,1000,2279.6,113.69,389,nodes,389,292,5
+1,quadtree_pruned_HYPOTHETICAL,uniform,1000,10.0,110.21,17,nodes,389,292,5
+1,grid_32x32,uniform,1000,733.6,4.24,1024,cells,0,0,0
+1,linear_scan,uniform,1000,5360.9,2.49,1000,points(+1024 cells),0,0,0
+1,quadtree_teammate,uniform,3600,8167.1,140.31,1349,nodes,1349,1012,5
+1,quadtree_pruned_HYPOTHETICAL,uniform,3600,12.7,161.27,21,nodes,1349,1012,5
+1,grid_32x32,uniform,3600,732.7,4.25,1024,cells,0,0,0
+1,linear_scan,uniform,3600,15883.1,5.93,3600,points(+1024 cells),0,0,0
+1,quadtree_teammate,uniform,10000,7953.5,114.21,1365,nodes,1365,1024,5
+1,quadtree_pruned_HYPOTHETICAL,uniform,10000,15.7,135.30,21,nodes,1365,1024,5
+1,grid_32x32,uniform,10000,776.7,4.18,1024,cells,0,0,0
+1,linear_scan,uniform,10000,46114.5,18.27,10000,points(+1024 cells),0,0,0
+1,quadtree_teammate,uniform,30000,8024.2,116.70,1365,nodes,1365,1024,5
+1,quadtree_pruned_HYPOTHETICAL,uniform,30000,14.6,140.90,21,nodes,1365,1024,5
+1,grid_32x32,uniform,30000,779.3,3.78,1024,cells,0,0,0
+1,linear_scan,uniform,30000,119738.6,18.38,30000,points(+1024 cells),0,0,0
+1,quadtree_teammate,uniform,100000,7642.8,111.00,1365,nodes,1365,1024,5
+1,quadtree_pruned_HYPOTHETICAL,uniform,100000,15.9,130.74,21,nodes,1365,1024,5
+1,grid_32x32,uniform,100000,742.4,3.86,1024,cells,0,0,0
+1,linear_scan,uniform,100000,407588.5,25.26,100000,points(+1024 cells),0,0,0
+1,quadtree_teammate,uniform,200000,8406.2,123.37,1365,nodes,1365,1024,5
+1,quadtree_pruned_HYPOTHETICAL,uniform,200000,15.2,143.54,21,nodes,1365,1024,5
+1,grid_32x32,uniform,200000,714.6,4.19,1024,cells,0,0,0
+1,linear_scan,uniform,200000,839606.3,23.86,200000,points(+1024 cells),0,0,0
+1,quadtree_teammate,uniform,400000,8501.9,108.05,1365,nodes,1365,1024,5
+1,quadtree_pruned_HYPOTHETICAL,uniform,400000,14.8,121.09,21,nodes,1365,1024,5
+1,grid_32x32,uniform,400000,694.6,3.89,1024,cells,0,0,0
+1,linear_scan,uniform,400000,1551568.0,26.99,400000,points(+1024 cells),0,0,0
+1,quadtree_teammate,clustered,100,316.6,55.76,53,nodes,53,40,4
+1,quadtree_pruned_HYPOTHETICAL,clustered,100,4.7,62.25,9,nodes,53,40,4
+1,grid_32x32,clustered,100,760.0,3.79,1024,cells,0,0,0
+1,linear_scan,clustered,100,1137.5,5.71,100,points(+1024 cells),0,0,0
+1,quadtree_teammate,clustered,200,549.6,53.64,89,nodes,89,67,5
+1,quadtree_pruned_HYPOTHETICAL,clustered,200,8.4,107.34,13,nodes,89,67,5
+1,grid_32x32,clustered,200,741.8,4.89,1024,cells,0,0,0
+1,linear_scan,clustered,200,1701.3,2.96,200,points(+1024 cells),0,0,0
+1,quadtree_teammate,clustered,600,1560.6,72.41,261,nodes,261,196,5
+1,quadtree_pruned_HYPOTHETICAL,clustered,600,10.8,110.01,17,nodes,261,196,5
+1,grid_32x32,clustered,600,827.3,4.04,1024,cells,0,0,0
+1,linear_scan,clustered,600,3678.8,2.55,600,points(+1024 cells),0,0,0
+1,quadtree_teammate,clustered,1000,1915.2,92.65,345,nodes,345,259,5
+1,quadtree_pruned_HYPOTHETICAL,clustered,1000,9.2,122.17,17,nodes,345,259,5
+1,grid_32x32,clustered,1000,917.7,4.37,1024,cells,0,0,0
+1,linear_scan,clustered,1000,4857.4,3.22,1000,points(+1024 cells),0,0,0
+1,quadtree_teammate,clustered,3600,3853.1,119.07,629,nodes,629,472,5
+1,quadtree_pruned_HYPOTHETICAL,clustered,3600,14.4,128.17,21,nodes,629,472,5
+1,grid_32x32,clustered,3600,817.5,6.75,1024,cells,0,0,0
+1,linear_scan,clustered,3600,16364.0,3.29,3600,points(+1024 cells),0,0,0
+1,quadtree_teammate,clustered,10000,4502.0,110.92,789,nodes,789,592,5
+1,quadtree_pruned_HYPOTHETICAL,clustered,10000,13.9,130.09,21,nodes,789,592,5
+1,grid_32x32,clustered,10000,706.8,4.16,1024,cells,0,0,0
+1,linear_scan,clustered,10000,48391.4,3.68,10000,points(+1024 cells),0,0,0
+1,quadtree_teammate,clustered,30000,7935.6,87.10,1317,nodes,1317,988,5
+1,quadtree_pruned_HYPOTHETICAL,clustered,30000,13.3,110.38,21,nodes,1317,988,5
+1,grid_32x32,clustered,30000,734.6,3.92,1024,cells,0,0,0
+1,linear_scan,clustered,30000,118518.4,3.31,30000,points(+1024 cells),0,0,0
+1,quadtree_teammate,clustered,100000,7141.2,93.57,1365,nodes,1365,1024,5
+1,quadtree_pruned_HYPOTHETICAL,clustered,100000,15.7,109.78,21,nodes,1365,1024,5
+1,grid_32x32,clustered,100000,736.9,4.46,1024,cells,0,0,0
+1,linear_scan,clustered,100000,408949.2,4.15,100000,points(+1024 cells),0,0,0
+1,quadtree_teammate,clustered,200000,8085.1,93.42,1365,nodes,1365,1024,5
+1,quadtree_pruned_HYPOTHETICAL,clustered,200000,11.7,117.30,21,nodes,1365,1024,5
+1,grid_32x32,clustered,200000,722.3,4.39,1024,cells,0,0,0
+1,linear_scan,clustered,200000,878793.0,5.96,200000,points(+1024 cells),0,0,0
+1,quadtree_teammate,clustered,400000,8492.9,89.83,1365,nodes,1365,1024,5
+1,quadtree_pruned_HYPOTHETICAL,clustered,400000,13.2,116.78,21,nodes,1365,1024,5
+1,grid_32x32,clustered,400000,771.6,4.26,1024,cells,0,0,0
+1,linear_scan,clustered,400000,1873194.0,5.43,400000,points(+1024 cells),0,0,0
+2,quadtree_teammate,uniform,100,236.9,51.94,41,nodes,41,31,3
+2,quadtree_pruned_HYPOTHETICAL,uniform,100,9.6,52.25,13,nodes,41,31,3
+2,grid_32x32,uniform,100,786.0,5.10,1024,cells,0,0,0
+2,linear_scan,uniform,100,1201.8,4.30,100,points(+1024 cells),0,0,0
+2,quadtree_teammate,uniform,200,386.7,52.02,81,nodes,81,61,3
+2,quadtree_pruned_HYPOTHETICAL,uniform,200,11.1,77.42,13,nodes,81,61,3
+2,grid_32x32,uniform,200,693.4,4.00,1024,cells,0,0,0
+2,linear_scan,uniform,200,1534.5,5.92,200,points(+1024 cells),0,0,0
+2,quadtree_teammate,uniform,600,1506.2,82.86,265,nodes,265,199,4
+2,quadtree_pruned_HYPOTHETICAL,uniform,600,13.8,108.99,17,nodes,265,199,4
+2,grid_32x32,uniform,600,747.5,4.16,1024,cells,0,0,0
+2,linear_scan,uniform,600,3971.3,2.49,600,points(+1024 cells),0,0,0
+2,quadtree_teammate,uniform,1000,2442.6,122.39,389,nodes,389,292,5
+2,quadtree_pruned_HYPOTHETICAL,uniform,1000,12.8,144.30,17,nodes,389,292,5
+2,grid_32x32,uniform,1000,787.1,3.95,1024,cells,0,0,0
+2,linear_scan,uniform,1000,5259.9,3.34,1000,points(+1024 cells),0,0,0
+2,quadtree_teammate,uniform,3600,7799.9,144.71,1349,nodes,1349,1012,5
+2,quadtree_pruned_HYPOTHETICAL,uniform,3600,13.3,159.02,21,nodes,1349,1012,5
+2,grid_32x32,uniform,3600,756.2,4.10,1024,cells,0,0,0
+2,linear_scan,uniform,3600,16893.5,5.80,3600,points(+1024 cells),0,0,0
+2,quadtree_teammate,uniform,10000,8543.9,120.38,1365,nodes,1365,1024,5
+2,quadtree_pruned_HYPOTHETICAL,uniform,10000,16.2,145.07,21,nodes,1365,1024,5
+2,grid_32x32,uniform,10000,742.6,3.56,1024,cells,0,0,0
+2,linear_scan,uniform,10000,44691.5,17.39,10000,points(+1024 cells),0,0,0
+2,quadtree_teammate,uniform,30000,8462.7,115.74,1365,nodes,1365,1024,5
+2,quadtree_pruned_HYPOTHETICAL,uniform,30000,13.4,144.39,21,nodes,1365,1024,5
+2,grid_32x32,uniform,30000,777.2,3.79,1024,cells,0,0,0
+2,linear_scan,uniform,30000,145596.0,27.75,30000,points(+1024 cells),0,0,0
+2,quadtree_teammate,uniform,100000,7982.4,114.13,1365,nodes,1365,1024,5
+2,quadtree_pruned_HYPOTHETICAL,uniform,100000,19.4,142.63,21,nodes,1365,1024,5
+2,grid_32x32,uniform,100000,767.7,3.97,1024,cells,0,0,0
+2,linear_scan,uniform,100000,457198.0,24.98,100000,points(+1024 cells),0,0,0
+2,quadtree_teammate,uniform,200000,7741.0,114.37,1365,nodes,1365,1024,5
+2,quadtree_pruned_HYPOTHETICAL,uniform,200000,16.7,140.17,21,nodes,1365,1024,5
+2,grid_32x32,uniform,200000,801.5,4.69,1024,cells,0,0,0
+2,linear_scan,uniform,200000,873628.2,29.11,200000,points(+1024 cells),0,0,0
+2,quadtree_teammate,uniform,400000,8515.1,122.18,1365,nodes,1365,1024,5
+2,quadtree_pruned_HYPOTHETICAL,uniform,400000,17.4,135.23,21,nodes,1365,1024,5
+2,grid_32x32,uniform,400000,738.6,4.48,1024,cells,0,0,0
+2,linear_scan,uniform,400000,1815128.5,27.03,400000,points(+1024 cells),0,0,0
+2,quadtree_teammate,clustered,100,321.1,67.86,53,nodes,53,40,4
+2,quadtree_pruned_HYPOTHETICAL,clustered,100,5.0,55.29,9,nodes,53,40,4
+2,grid_32x32,clustered,100,758.1,3.77,1024,cells,0,0,0
+2,linear_scan,clustered,100,1484.9,9.99,100,points(+1024 cells),0,0,0
+2,quadtree_teammate,clustered,200,577.7,61.95,89,nodes,89,67,5
+2,quadtree_pruned_HYPOTHETICAL,clustered,200,7.4,61.17,13,nodes,89,67,5
+2,grid_32x32,clustered,200,748.8,4.88,1024,cells,0,0,0
+2,linear_scan,clustered,200,1479.1,8.62,200,points(+1024 cells),0,0,0
+2,quadtree_teammate,clustered,600,1548.8,91.35,261,nodes,261,196,5
+2,quadtree_pruned_HYPOTHETICAL,clustered,600,11.1,80.31,17,nodes,261,196,5
+2,grid_32x32,clustered,600,749.3,4.49,1024,cells,0,0,0
+2,linear_scan,clustered,600,3050.3,2.58,600,points(+1024 cells),0,0,0
+2,quadtree_teammate,clustered,1000,2146.9,84.75,345,nodes,345,259,5
+2,quadtree_pruned_HYPOTHETICAL,clustered,1000,10.8,104.59,17,nodes,345,259,5
+2,grid_32x32,clustered,1000,724.2,5.00,1024,cells,0,0,0
+2,linear_scan,clustered,1000,4661.7,3.00,1000,points(+1024 cells),0,0,0
+2,quadtree_teammate,clustered,3600,3865.9,98.91,629,nodes,629,472,5
+2,quadtree_pruned_HYPOTHETICAL,clustered,3600,14.8,109.25,21,nodes,629,472,5
+2,grid_32x32,clustered,3600,732.7,3.87,1024,cells,0,0,0
+2,linear_scan,clustered,3600,15214.1,2.74,3600,points(+1024 cells),0,0,0
+2,quadtree_teammate,clustered,10000,4768.5,94.03,789,nodes,789,592,5
+2,quadtree_pruned_HYPOTHETICAL,clustered,10000,14.0,115.98,21,nodes,789,592,5
+2,grid_32x32,clustered,10000,719.8,3.84,1024,cells,0,0,0
+2,linear_scan,clustered,10000,41138.5,3.45,10000,points(+1024 cells),0,0,0
+2,quadtree_teammate,clustered,30000,7386.5,82.68,1317,nodes,1317,988,5
+2,quadtree_pruned_HYPOTHETICAL,clustered,30000,12.6,107.10,21,nodes,1317,988,5
+2,grid_32x32,clustered,30000,694.1,3.81,1024,cells,0,0,0
+2,linear_scan,clustered,30000,114713.9,3.17,30000,points(+1024 cells),0,0,0
+2,quadtree_teammate,clustered,100000,7582.5,83.54,1365,nodes,1365,1024,5
+2,quadtree_pruned_HYPOTHETICAL,clustered,100000,14.6,107.25,21,nodes,1365,1024,5
+2,grid_32x32,clustered,100000,723.7,5.58,1024,cells,0,0,0
+2,linear_scan,clustered,100000,456584.2,4.25,100000,points(+1024 cells),0,0,0
+2,quadtree_teammate,clustered,200000,7861.0,102.20,1365,nodes,1365,1024,5
+2,quadtree_pruned_HYPOTHETICAL,clustered,200000,12.7,124.70,21,nodes,1365,1024,5
+2,grid_32x32,clustered,200000,816.7,4.14,1024,cells,0,0,0
+2,linear_scan,clustered,200000,1049507.0,4.92,200000,points(+1024 cells),0,0,0
+2,quadtree_teammate,clustered,400000,8545.6,88.53,1365,nodes,1365,1024,5
+2,quadtree_pruned_HYPOTHETICAL,clustered,400000,13.2,116.86,21,nodes,1365,1024,5
+2,grid_32x32,clustered,400000,782.7,4.74,1024,cells,0,0,0
+2,linear_scan,clustered,400000,1874322.0,5.96,400000,points(+1024 cells),0,0,0
+3,quadtree_teammate,uniform,100,238.1,42.93,41,nodes,41,31,3
+3,quadtree_pruned_HYPOTHETICAL,uniform,100,8.1,58.52,13,nodes,41,31,3
+3,grid_32x32,uniform,100,747.7,5.86,1024,cells,0,0,0
+3,linear_scan,uniform,100,1176.8,10.15,100,points(+1024 cells),0,0,0
+3,quadtree_teammate,uniform,200,466.4,65.83,81,nodes,81,61,3
+3,quadtree_pruned_HYPOTHETICAL,uniform,200,9.8,88.11,13,nodes,81,61,3
+3,grid_32x32,uniform,200,763.3,4.01,1024,cells,0,0,0
+3,linear_scan,uniform,200,1766.9,3.08,200,points(+1024 cells),0,0,0
+3,quadtree_teammate,uniform,600,1583.7,96.09,265,nodes,265,199,4
+3,quadtree_pruned_HYPOTHETICAL,uniform,600,17.0,96.52,17,nodes,265,199,4
+3,grid_32x32,uniform,600,824.7,7.59,1024,cells,0,0,0
+3,linear_scan,uniform,600,2996.7,3.09,600,points(+1024 cells),0,0,0
+3,quadtree_teammate,uniform,1000,2659.0,147.90,389,nodes,389,292,5
+3,quadtree_pruned_HYPOTHETICAL,uniform,1000,10.6,117.87,17,nodes,389,292,5
+3,grid_32x32,uniform,1000,814.7,5.73,1024,cells,0,0,0
+3,linear_scan,uniform,1000,5292.9,2.50,1000,points(+1024 cells),0,0,0
+3,quadtree_teammate,uniform,3600,8736.9,162.50,1349,nodes,1349,1012,5
+3,quadtree_pruned_HYPOTHETICAL,uniform,3600,13.8,163.79,21,nodes,1349,1012,5
+3,grid_32x32,uniform,3600,738.6,5.49,1024,cells,0,0,0
+3,linear_scan,uniform,3600,15783.9,7.28,3600,points(+1024 cells),0,0,0
+3,quadtree_teammate,uniform,10000,7819.5,126.70,1365,nodes,1365,1024,5
+3,quadtree_pruned_HYPOTHETICAL,uniform,10000,14.6,152.85,21,nodes,1365,1024,5
+3,grid_32x32,uniform,10000,775.8,4.20,1024,cells,0,0,0
+3,linear_scan,uniform,10000,45653.4,25.34,10000,points(+1024 cells),0,0,0
+3,quadtree_teammate,uniform,30000,9218.5,131.14,1365,nodes,1365,1024,5
+3,quadtree_pruned_HYPOTHETICAL,uniform,30000,14.6,148.47,21,nodes,1365,1024,5
+3,grid_32x32,uniform,30000,763.8,4.37,1024,cells,0,0,0
+3,linear_scan,uniform,30000,132712.2,18.36,30000,points(+1024 cells),0,0,0
+3,quadtree_teammate,uniform,100000,13030.4,129.24,1365,nodes,1365,1024,5
+3,quadtree_pruned_HYPOTHETICAL,uniform,100000,17.3,140.09,21,nodes,1365,1024,5
+3,grid_32x32,uniform,100000,835.6,4.46,1024,cells,0,0,0
+3,linear_scan,uniform,100000,444122.4,31.57,100000,points(+1024 cells),0,0,0
+3,quadtree_teammate,uniform,200000,8413.3,119.04,1365,nodes,1365,1024,5
+3,quadtree_pruned_HYPOTHETICAL,uniform,200000,19.2,140.90,21,nodes,1365,1024,5
+3,grid_32x32,uniform,200000,777.5,4.15,1024,cells,0,0,0
+3,linear_scan,uniform,200000,932479.0,27.65,200000,points(+1024 cells),0,0,0
+3,quadtree_teammate,uniform,400000,11547.7,111.43,1365,nodes,1365,1024,5
+3,quadtree_pruned_HYPOTHETICAL,uniform,400000,17.5,138.36,21,nodes,1365,1024,5
+3,grid_32x32,uniform,400000,792.4,4.51,1024,cells,0,0,0
+3,linear_scan,uniform,400000,1843583.5,29.22,400000,points(+1024 cells),0,0,0
+3,quadtree_teammate,clustered,100,325.7,68.16,53,nodes,53,40,4
+3,quadtree_pruned_HYPOTHETICAL,clustered,100,4.7,66.85,9,nodes,53,40,4
+3,grid_32x32,clustered,100,778.1,3.78,1024,cells,0,0,0
+3,linear_scan,clustered,100,1211.6,5.32,100,points(+1024 cells),0,0,0
+3,quadtree_teammate,clustered,200,584.4,56.30,89,nodes,89,67,5
+3,quadtree_pruned_HYPOTHETICAL,clustered,200,8.1,63.92,13,nodes,89,67,5
+3,grid_32x32,clustered,200,752.7,4.33,1024,cells,0,0,0
+3,linear_scan,clustered,200,1744.5,3.76,200,points(+1024 cells),0,0,0
+3,quadtree_teammate,clustered,600,1599.9,90.83,261,nodes,261,196,5
+3,quadtree_pruned_HYPOTHETICAL,clustered,600,9.9,82.80,17,nodes,261,196,5
+3,grid_32x32,clustered,600,781.7,3.90,1024,cells,0,0,0
+3,linear_scan,clustered,600,3557.9,2.96,600,points(+1024 cells),0,0,0
+3,quadtree_teammate,clustered,1000,2035.0,92.81,345,nodes,345,259,5
+3,quadtree_pruned_HYPOTHETICAL,clustered,1000,10.3,87.42,17,nodes,345,259,5
+3,grid_32x32,clustered,1000,783.2,4.04,1024,cells,0,0,0
+3,linear_scan,clustered,1000,4793.8,2.50,1000,points(+1024 cells),0,0,0
+3,quadtree_teammate,clustered,3600,3976.7,94.49,629,nodes,629,472,5
+3,quadtree_pruned_HYPOTHETICAL,clustered,3600,14.3,124.25,21,nodes,629,472,5
+3,grid_32x32,clustered,3600,772.1,4.32,1024,cells,0,0,0
+3,linear_scan,clustered,3600,16514.2,2.55,3600,points(+1024 cells),0,0,0
+3,quadtree_teammate,clustered,10000,4498.6,99.73,789,nodes,789,592,5
+3,quadtree_pruned_HYPOTHETICAL,clustered,10000,13.9,121.32,21,nodes,789,592,5
+3,grid_32x32,clustered,10000,777.2,4.19,1024,cells,0,0,0
+3,linear_scan,clustered,10000,43987.4,3.61,10000,points(+1024 cells),0,0,0
+3,quadtree_teammate,clustered,30000,8207.1,88.40,1317,nodes,1317,988,5
+3,quadtree_pruned_HYPOTHETICAL,clustered,30000,13.6,121.47,21,nodes,1317,988,5
+3,grid_32x32,clustered,30000,755.5,4.45,1024,cells,0,0,0
+3,linear_scan,clustered,30000,129374.9,3.52,30000,points(+1024 cells),0,0,0
+3,quadtree_teammate,clustered,100000,7863.3,90.14,1365,nodes,1365,1024,5
+3,quadtree_pruned_HYPOTHETICAL,clustered,100000,15.5,115.90,21,nodes,1365,1024,5
+3,grid_32x32,clustered,100000,767.9,4.80,1024,cells,0,0,0
+3,linear_scan,clustered,100000,430072.0,5.38,100000,points(+1024 cells),0,0,0
+3,quadtree_teammate,clustered,200000,8233.6,90.55,1365,nodes,1365,1024,5
+3,quadtree_pruned_HYPOTHETICAL,clustered,200000,13.2,116.07,21,nodes,1365,1024,5
+3,grid_32x32,clustered,200000,785.0,4.72,1024,cells,0,0,0
+3,linear_scan,clustered,200000,843098.7,5.85,200000,points(+1024 cells),0,0,0
+3,quadtree_teammate,clustered,400000,7998.8,88.77,1365,nodes,1365,1024,5
+3,quadtree_pruned_HYPOTHETICAL,clustered,400000,13.8,115.40,21,nodes,1365,1024,5
+3,grid_32x32,clustered,400000,768.8,4.53,1024,cells,0,0,0
+3,linear_scan,clustered,400000,1765453.5,5.92,400000,points(+1024 cells),0,0,0
+4,quadtree_teammate,uniform,100,241.9,54.26,41,nodes,41,31,3
+4,quadtree_pruned_HYPOTHETICAL,uniform,100,8.2,52.46,13,nodes,41,31,3
+4,grid_32x32,uniform,100,752.1,3.78,1024,cells,0,0,0
+4,linear_scan,uniform,100,1227.5,9.30,100,points(+1024 cells),0,0,0
+4,quadtree_teammate,uniform,200,433.1,51.04,81,nodes,81,61,3
+4,quadtree_pruned_HYPOTHETICAL,uniform,200,9.2,83.91,13,nodes,81,61,3
+4,grid_32x32,uniform,200,762.3,3.62,1024,cells,0,0,0
+4,linear_scan,uniform,200,1635.6,3.77,200,points(+1024 cells),0,0,0
+4,quadtree_teammate,uniform,600,1422.3,94.20,265,nodes,265,199,4
+4,quadtree_pruned_HYPOTHETICAL,uniform,600,14.1,125.73,17,nodes,265,199,4
+4,grid_32x32,uniform,600,753.7,4.38,1024,cells,0,0,0
+4,linear_scan,uniform,600,3182.9,3.09,600,points(+1024 cells),0,0,0
+4,quadtree_teammate,uniform,1000,2352.4,124.81,389,nodes,389,292,5
+4,quadtree_pruned_HYPOTHETICAL,uniform,1000,10.2,127.35,17,nodes,389,292,5
+4,grid_32x32,uniform,1000,761.9,4.71,1024,cells,0,0,0
+4,linear_scan,uniform,1000,4637.6,2.49,1000,points(+1024 cells),0,0,0
+4,quadtree_teammate,uniform,3600,7137.4,120.52,1349,nodes,1349,1012,5
+4,quadtree_pruned_HYPOTHETICAL,uniform,3600,12.1,154.84,21,nodes,1349,1012,5
+4,grid_32x32,uniform,3600,684.5,4.80,1024,cells,0,0,0
+4,linear_scan,uniform,3600,16814.7,6.36,3600,points(+1024 cells),0,0,0
+4,quadtree_teammate,uniform,10000,8252.0,123.11,1365,nodes,1365,1024,5
+4,quadtree_pruned_HYPOTHETICAL,uniform,10000,16.0,143.38,21,nodes,1365,1024,5
+4,grid_32x32,uniform,10000,750.0,4.60,1024,cells,0,0,0
+4,linear_scan,uniform,10000,44133.9,19.32,10000,points(+1024 cells),0,0,0
+4,quadtree_teammate,uniform,30000,8351.2,116.81,1365,nodes,1365,1024,5
+4,quadtree_pruned_HYPOTHETICAL,uniform,30000,13.6,139.17,21,nodes,1365,1024,5
+4,grid_32x32,uniform,30000,744.1,4.16,1024,cells,0,0,0
+4,linear_scan,uniform,30000,125008.5,18.62,30000,points(+1024 cells),0,0,0
+4,quadtree_teammate,uniform,100000,7946.1,109.94,1365,nodes,1365,1024,5
+4,quadtree_pruned_HYPOTHETICAL,uniform,100000,15.8,134.32,21,nodes,1365,1024,5
+4,grid_32x32,uniform,100000,759.2,5.35,1024,cells,0,0,0
+4,linear_scan,uniform,100000,414937.0,25.77,100000,points(+1024 cells),0,0,0
+4,quadtree_teammate,uniform,200000,8642.4,114.15,1365,nodes,1365,1024,5
+4,quadtree_pruned_HYPOTHETICAL,uniform,200000,15.3,139.55,21,nodes,1365,1024,5
+4,grid_32x32,uniform,200000,762.4,4.67,1024,cells,0,0,0
+4,linear_scan,uniform,200000,863215.7,28.51,200000,points(+1024 cells),0,0,0
+4,quadtree_teammate,uniform,400000,8836.9,112.55,1365,nodes,1365,1024,5
+4,quadtree_pruned_HYPOTHETICAL,uniform,400000,14.9,134.25,21,nodes,1365,1024,5
+4,grid_32x32,uniform,400000,782.5,5.34,1024,cells,0,0,0
+4,linear_scan,uniform,400000,1827229.0,28.22,400000,points(+1024 cells),0,0,0
+4,quadtree_teammate,clustered,100,333.4,62.70,53,nodes,53,40,4
+4,quadtree_pruned_HYPOTHETICAL,clustered,100,4.7,56.19,9,nodes,53,40,4
+4,grid_32x32,clustered,100,779.1,3.78,1024,cells,0,0,0
+4,linear_scan,clustered,100,1181.3,3.56,100,points(+1024 cells),0,0,0
+4,quadtree_teammate,clustered,200,558.4,59.70,89,nodes,89,67,5
+4,quadtree_pruned_HYPOTHETICAL,clustered,200,8.4,65.21,13,nodes,89,67,5
+4,grid_32x32,clustered,200,762.2,6.62,1024,cells,0,0,0
+4,linear_scan,clustered,200,1650.6,2.75,200,points(+1024 cells),0,0,0
+4,quadtree_teammate,clustered,600,1605.3,93.19,261,nodes,261,196,5
+4,quadtree_pruned_HYPOTHETICAL,clustered,600,11.1,112.59,17,nodes,261,196,5
+4,grid_32x32,clustered,600,804.2,3.90,1024,cells,0,0,0
+4,linear_scan,clustered,600,3344.7,5.43,600,points(+1024 cells),0,0,0
+4,quadtree_teammate,clustered,1000,2222.9,90.42,345,nodes,345,259,5
+4,quadtree_pruned_HYPOTHETICAL,clustered,1000,10.4,106.35,17,nodes,345,259,5
+4,grid_32x32,clustered,1000,811.4,3.89,1024,cells,0,0,0
+4,linear_scan,clustered,1000,5357.6,3.37,1000,points(+1024 cells),0,0,0
+4,quadtree_teammate,clustered,3600,4909.9,91.75,629,nodes,629,472,5
+4,quadtree_pruned_HYPOTHETICAL,clustered,3600,14.6,116.62,21,nodes,629,472,5
+4,grid_32x32,clustered,3600,764.7,5.82,1024,cells,0,0,0
+4,linear_scan,clustered,3600,16142.7,2.52,3600,points(+1024 cells),0,0,0
+4,quadtree_teammate,clustered,10000,4801.1,96.36,789,nodes,789,592,5
+4,quadtree_pruned_HYPOTHETICAL,clustered,10000,14.9,114.29,21,nodes,789,592,5
+4,grid_32x32,clustered,10000,788.4,4.85,1024,cells,0,0,0
+4,linear_scan,clustered,10000,42882.9,3.93,10000,points(+1024 cells),0,0,0
+4,quadtree_teammate,clustered,30000,7885.4,92.75,1317,nodes,1317,988,5
+4,quadtree_pruned_HYPOTHETICAL,clustered,30000,13.1,127.88,21,nodes,1317,988,5
+4,grid_32x32,clustered,30000,790.8,3.80,1024,cells,0,0,0
+4,linear_scan,clustered,30000,131243.8,3.74,30000,points(+1024 cells),0,0,0
+4,quadtree_teammate,clustered,100000,8672.3,85.25,1365,nodes,1365,1024,5
+4,quadtree_pruned_HYPOTHETICAL,clustered,100000,16.6,112.05,21,nodes,1365,1024,5
+4,grid_32x32,clustered,100000,734.8,3.99,1024,cells,0,0,0
+4,linear_scan,clustered,100000,413493.5,4.89,100000,points(+1024 cells),0,0,0
+4,quadtree_teammate,clustered,200000,8398.1,91.03,1365,nodes,1365,1024,5
+4,quadtree_pruned_HYPOTHETICAL,clustered,200000,11.5,107.26,21,nodes,1365,1024,5
+4,grid_32x32,clustered,200000,685.3,3.94,1024,cells,0,0,0
+4,linear_scan,clustered,200000,789110.6,5.37,200000,points(+1024 cells),0,0,0
+4,quadtree_teammate,clustered,400000,7805.8,91.04,1365,nodes,1365,1024,5
+4,quadtree_pruned_HYPOTHETICAL,clustered,400000,14.9,118.65,21,nodes,1365,1024,5
+4,grid_32x32,clustered,400000,758.6,4.71,1024,cells,0,0,0
+4,linear_scan,clustered,400000,1802918.5,5.79,400000,points(+1024 cells),0,0,0
+5,quadtree_teammate,uniform,100,234.7,43.98,41,nodes,41,31,3
+5,quadtree_pruned_HYPOTHETICAL,uniform,100,8.0,53.32,13,nodes,41,31,3
+5,grid_32x32,uniform,100,766.8,3.78,1024,cells,0,0,0
+5,linear_scan,uniform,100,1208.1,9.37,100,points(+1024 cells),0,0,0
+5,quadtree_teammate,uniform,200,419.2,51.85,81,nodes,81,61,3
+5,quadtree_pruned_HYPOTHETICAL,uniform,200,9.2,77.05,13,nodes,81,61,3
+5,grid_32x32,uniform,200,781.4,5.34,1024,cells,0,0,0
+5,linear_scan,uniform,200,1623.9,2.90,200,points(+1024 cells),0,0,0
+5,quadtree_teammate,uniform,600,1486.8,92.67,265,nodes,265,199,4
+5,quadtree_pruned_HYPOTHETICAL,uniform,600,11.2,105.43,17,nodes,265,199,4
+5,grid_32x32,uniform,600,763.5,4.64,1024,cells,0,0,0
+5,linear_scan,uniform,600,3148.1,3.21,600,points(+1024 cells),0,0,0
+5,quadtree_teammate,uniform,1000,2452.0,126.72,389,nodes,389,292,5
+5,quadtree_pruned_HYPOTHETICAL,uniform,1000,10.5,125.35,17,nodes,389,292,5
+5,grid_32x32,uniform,1000,740.0,3.84,1024,cells,0,0,0
+5,linear_scan,uniform,1000,4670.1,2.65,1000,points(+1024 cells),0,0,0
+5,quadtree_teammate,uniform,3600,7779.0,146.73,1349,nodes,1349,1012,5
+5,quadtree_pruned_HYPOTHETICAL,uniform,3600,13.1,159.29,21,nodes,1349,1012,5
+5,grid_32x32,uniform,3600,761.5,3.57,1024,cells,0,0,0
+5,linear_scan,uniform,3600,16641.0,5.20,3600,points(+1024 cells),0,0,0
+5,quadtree_teammate,uniform,10000,8666.7,137.54,1365,nodes,1365,1024,5
+5,quadtree_pruned_HYPOTHETICAL,uniform,10000,17.5,153.53,21,nodes,1365,1024,5
+5,grid_32x32,uniform,10000,794.6,4.34,1024,cells,0,0,0
+5,linear_scan,uniform,10000,47170.1,21.16,10000,points(+1024 cells),0,0,0
+5,quadtree_teammate,uniform,30000,8565.9,124.87,1365,nodes,1365,1024,5
+5,quadtree_pruned_HYPOTHETICAL,uniform,30000,14.9,145.77,21,nodes,1365,1024,5
+5,grid_32x32,uniform,30000,797.4,3.85,1024,cells,0,0,0
+5,linear_scan,uniform,30000,135683.5,19.56,30000,points(+1024 cells),0,0,0
+5,quadtree_teammate,uniform,100000,8622.9,115.36,1365,nodes,1365,1024,5
+5,quadtree_pruned_HYPOTHETICAL,uniform,100000,17.4,140.97,21,nodes,1365,1024,5
+5,grid_32x32,uniform,100000,784.4,4.28,1024,cells,0,0,0
+5,linear_scan,uniform,100000,470180.4,27.05,100000,points(+1024 cells),0,0,0
+5,quadtree_teammate,uniform,200000,8789.0,112.10,1365,nodes,1365,1024,5
+5,quadtree_pruned_HYPOTHETICAL,uniform,200000,16.8,140.20,21,nodes,1365,1024,5
+5,grid_32x32,uniform,200000,810.0,5.36,1024,cells,0,0,0
+5,linear_scan,uniform,200000,944041.7,28.07,200000,points(+1024 cells),0,0,0
+5,quadtree_teammate,uniform,400000,9159.3,121.24,1365,nodes,1365,1024,5
+5,quadtree_pruned_HYPOTHETICAL,uniform,400000,17.3,138.10,21,nodes,1365,1024,5
+5,grid_32x32,uniform,400000,777.2,4.70,1024,cells,0,0,0
+5,linear_scan,uniform,400000,1877896.0,28.21,400000,points(+1024 cells),0,0,0
+5,quadtree_teammate,clustered,100,284.6,62.93,53,nodes,53,40,4
+5,quadtree_pruned_HYPOTHETICAL,clustered,100,5.4,80.35,9,nodes,53,40,4
+5,grid_32x32,clustered,100,695.0,3.76,1024,cells,0,0,0
+5,linear_scan,clustered,100,1084.8,4.86,100,points(+1024 cells),0,0,0
+5,quadtree_teammate,clustered,200,510.5,52.85,89,nodes,89,67,5
+5,quadtree_pruned_HYPOTHETICAL,clustered,200,7.1,60.36,13,nodes,89,67,5
+5,grid_32x32,clustered,200,702.5,3.62,1024,cells,0,0,0
+5,linear_scan,clustered,200,1456.2,2.71,200,points(+1024 cells),0,0,0
+5,quadtree_teammate,clustered,600,1399.1,70.50,261,nodes,261,196,5
+5,quadtree_pruned_HYPOTHETICAL,clustered,600,10.5,73.09,17,nodes,261,196,5
+5,grid_32x32,clustered,600,685.7,3.52,1024,cells,0,0,0
+5,linear_scan,clustered,600,3060.7,2.70,600,points(+1024 cells),0,0,0
+5,quadtree_teammate,clustered,1000,1820.3,74.11,345,nodes,345,259,5
+5,quadtree_pruned_HYPOTHETICAL,clustered,1000,10.4,85.12,17,nodes,345,259,5
+5,grid_32x32,clustered,1000,757.8,3.52,1024,cells,0,0,0
+5,linear_scan,clustered,1000,4719.7,2.55,1000,points(+1024 cells),0,0,0
+5,quadtree_teammate,clustered,3600,3993.9,106.49,629,nodes,629,472,5
+5,quadtree_pruned_HYPOTHETICAL,clustered,3600,14.2,117.35,21,nodes,629,472,5
+5,grid_32x32,clustered,3600,766.9,4.13,1024,cells,0,0,0
+5,linear_scan,clustered,3600,17825.2,2.87,3600,points(+1024 cells),0,0,0
+5,quadtree_teammate,clustered,10000,4852.8,98.35,789,nodes,789,592,5
+5,quadtree_pruned_HYPOTHETICAL,clustered,10000,14.6,127.84,21,nodes,789,592,5
+5,grid_32x32,clustered,10000,730.9,4.55,1024,cells,0,0,0
+5,linear_scan,clustered,10000,42360.5,4.14,10000,points(+1024 cells),0,0,0
+5,quadtree_teammate,clustered,30000,8093.4,93.74,1317,nodes,1317,988,5
+5,quadtree_pruned_HYPOTHETICAL,clustered,30000,15.7,127.62,21,nodes,1317,988,5
+5,grid_32x32,clustered,30000,770.9,3.75,1024,cells,0,0,0
+5,linear_scan,clustered,30000,128715.5,3.04,30000,points(+1024 cells),0,0,0
+5,quadtree_teammate,clustered,100000,8995.5,94.06,1365,nodes,1365,1024,5
+5,quadtree_pruned_HYPOTHETICAL,clustered,100000,17.0,119.28,21,nodes,1365,1024,5
+5,grid_32x32,clustered,100000,793.6,4.32,1024,cells,0,0,0
+5,linear_scan,clustered,100000,429618.6,6.00,100000,points(+1024 cells),0,0,0
+5,quadtree_teammate,clustered,200000,8295.7,95.31,1365,nodes,1365,1024,5
+5,quadtree_pruned_HYPOTHETICAL,clustered,200000,12.4,120.20,21,nodes,1365,1024,5
+5,grid_32x32,clustered,200000,822.7,4.79,1024,cells,0,0,0
+5,linear_scan,clustered,200000,907506.0,6.01,200000,points(+1024 cells),0,0,0
+5,quadtree_teammate,clustered,400000,8290.9,91.54,1365,nodes,1365,1024,5
+5,quadtree_pruned_HYPOTHETICAL,clustered,400000,13.2,118.25,21,nodes,1365,1024,5
+5,grid_32x32,clustered,400000,788.0,4.65,1024,cells,0,0,0
+5,linear_scan,clustered,400000,1812348.0,5.60,400000,points(+1024 cells),0,0,0

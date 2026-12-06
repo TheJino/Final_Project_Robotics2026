@@ -1,0 +1,10 @@
+check,distribution,value,p,note
+"spearman(guided_destinations, score_diff)",random,0.14600617637545368,0.3116616948149792,"median guided trips 17.0, range 9-28"
+"spearman(linux_score, mac_score) baseline",random,0.020394898118068456,0.8882012167053849,"n=50, identical scores for 2 seeds"
+"spearman(linux_score, mac_score) phase12",random,0.11163063039054903,0.44023301829977357,"n=50, identical scores for 1 seeds"
+"spearman(guided_destinations, score_diff)",powerlaw,0.5106191998312506,0.00015145018679450399,"median guided trips 19.0, range 3-36"
+"spearman(linux_score, mac_score) baseline",powerlaw,0.1533373475198252,0.2877195339755629,"n=50, identical scores for 1 seeds"
+"spearman(linux_score, mac_score) phase12",powerlaw,-0.011208659079090903,0.9384207509226427,"n=50, identical scores for 0 seeds"
+"spearman(guided_destinations, score_diff)",clustered,0.13104984754138263,0.3643300445578054,"median guided trips 26.5, range 1-39"
+"spearman(linux_score, mac_score) baseline",clustered,0.46109843645840604,0.0007515948274649872,"n=50, identical scores for 0 seeds"
+"spearman(linux_score, mac_score) phase12",clustered,0.23217342152169484,0.10470779974996947,"n=50, identical scores for 2 seeds"

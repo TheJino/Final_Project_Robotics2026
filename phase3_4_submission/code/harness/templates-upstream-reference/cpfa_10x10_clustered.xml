@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  CPFA experiment template
+  ========================
+  Arena: 10 x 10 m
+  Distribution: Clustered (FoodDistribution=1)
+  Assignment settings: nest radius 0.25 m, 256 resources, 24 robots,
+  12 minutes of simulated time (720 s) unless {MAX_SIM_SECONDS} is overridden.
+
+  FoodDistribution=1 calls ClusterFoodDistribution(). The repo places
+  NumberOfClusters * ClusterWidthX * ClusterLengthY items, and overwrites
+  FoodItemCount with that product. The values below give 4 * 8 * 8 = 256
+  resources in four 8x8 clusters (64 items each). Items inside a cluster are
+  spaced 3 * FoodRadius = 0.15 m apart. This is the stock parameterization in
+  CPFA-ARGoS (the example XML uses the same cluster geometry). Some CPFA/MPFA
+  papers use six clusters of 64 when the total is 384; with a 256-item budget
+  the four-cluster layout is the one this codebase actually implements.
+
+  40x40 note (if this is the large-arena variant): robot count and resource count
+  are intentionally left at 24 and 256 so a later comparison isolates arena size,
+  which is the scalability argument in the assignment. Time stays 12 minutes
+  unless you pass --max-sim-seconds. The nest radius is also left at 0.25 m.
+
+  Placeholders filled by run_experiments.py:
+    {RANDOM_SEED} {CONTROLLER_LIBRARY} {LOOP_LIBRARY}
+    {RESULTS_DIRECTORY} {MAX_SIM_SECONDS}
+-->
+<argos-configuration>
+
+  <framework>
+    <!-- One thread per process so we can run several experiments in parallel. -->
+    <system threads="0" />
+    <!-- length is a safety cap; the loop function also stops at MaxSimTimeInSeconds. -->
+    <experiment length="{MAX_SIM_SECONDS}"
+                ticks_per_second="16"
+                random_seed="{RANDOM_SEED}"/>
+  </framework>
+
+  <controllers>
+    <CPFA_controller id="CPFA"
+                     library="{CONTROLLER_LIBRARY}">
+      <actuators>
+        <differential_steering implementation="default"/>
+      </actuators>
+      <sensors>
+        <footbot_proximity    implementation="default" show_rays="false"/>
+        <positioning          implementation="default"/>
+        <footbot_motor_ground implementation="rot_z_only"/>
+      </sensors>
+      <params>
+        <settings TargetDistanceTolerance  = "0.05"
+                  TargetAngleTolerance     = "0.1"
+                  FoodDistanceTolerance    = "0.13"
+                  NestDistanceTolerance    = "0.05"
+                  NestAngleTolerance       = "0.1"
+                  SearchStepSize           = "0.08"
+                  RobotForwardSpeed        = "16.0"
+                  RobotRotationSpeed       = "8.0"
+                  DestinationNoiseStdev    = "0.0"
+                  PositionNoiseStdev       = "0.00"
+                  ResultsDirectoryPath     = "{RESULTS_DIRECTORY}"/>
+      </params>
+    </CPFA_controller>
+  </controllers>
+
+  <loop_functions library="{LOOP_LIBRARY}"
+                  label="CPFA_loop_functions">
+
+    <!-- Default evolved-style CPFA parameters from the upstream example XML.
+         Teammates may retune these later; keep them identical when comparing
+         coverage-search variants against this baseline. -->
+    <CPFA ProbabilityOfSwitchingToSearching = "0.504"
+          ProbabilityOfReturningToNest      = "0.001"
+          UninformedSearchVariation         = "7.0"
+          RateOfInformedSearchDecay         = "0.28"
+          RateOfSiteFidelity                = "4.27"
+          RateOfLayingPheromone             = "3.75"
+          RateOfPheromoneDecay              = "0.03"
+          PrintFinalScore                   = "1"/>
+
+    <settings
+        MaxSimTimeInSeconds  = "{MAX_SIM_SECONDS}"
+        MaxSimCounter        = "1"
+        VariableFoodPlacement = "0"
+        OutputData           = "0"
+        DrawDensityRate      = "4"
+        DrawIDs              = "0"
+        DrawTrails           = "0"
+        DrawTargetRays       = "0"
+        FoodDistribution     = "1"
+        FoodItemCount        = "256"
+        NumberOfClusters     = "4"
+        ClusterWidthX        = "8"
+        ClusterLengthY       = "8"
+        PowerRank            = "4"
+        FoodRadius           = "0.05"
+        NestRadius           = "0.25"
+        NestElevation        = "0.01"/>
+  </loop_functions>
+
+  <arena size="10.0, 10.0, 1" center="0,0,0.5">
+    <floor id="floor" source="loop_functions" pixels_per_meter="10"/>
+
+    <!-- 24 foot-bots in a 6x4 grid around the central nest. Spacing is 0.2 m,
+         just over two foot-bot radii (0.085 m). Some robots start just outside
+         the 0.25 m nest; the controller's first action is to leave the nest. -->
+    <distribute>
+      <position method="grid"
+                center="0.0, 0.0, 0.0"
+                distances="0.2, 0.2, 0.0"
+                layout="6, 4, 1" />
+      <orientation method="constant" values="0.0, 0.0, 0.0" />
+      <entity quantity="24" max_trials="400">
+        <foot-bot id="CPFA_">
+          <controller config="CPFA"/>
+        </foot-bot>
+      </entity>
+    </distribute>
+  </arena>
+
+  <physics_engines>
+    <dynamics2d id="dyn2d" />
+  </physics_engines>
+
+  <media />
+
+  <!-- Visualization is left empty. run_experiments.py also passes -z so a
+       leftover <qt-opengl> block cannot open a window during batch runs.
+       For a visual demo, copy this file and paste the qt-opengl camera block
+       from CPFA-ARGoS/experiments/CPFAExampleWithVisualisation.xml. -->
+  <visualization/>
+
+</argos-configuration>

@@ -1,0 +1,7 @@
+# Python analysis environment (Python 3.12 tested)
+pandas>=2.0
+numpy>=1.26
+matplotlib>=3.8
+scipy>=1.11
+# optional, only to render REPORT.pdf (script in README)
+markdown>=3.5

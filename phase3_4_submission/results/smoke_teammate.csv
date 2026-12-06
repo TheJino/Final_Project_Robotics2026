@@ -1,0 +1,13 @@
+variant,distribution,arena,seed,resources_collected,sim_time,wall_time
+smoke_tm_baseline,random,10x10,1,58,720.000000,22.287
+smoke_tm_baseline,powerlaw,10x10,1,68,720.000000,22.701
+smoke_tm_baseline,clustered,10x10,1,109,720.000000,22.903
+smoke_tm_baseline,random,10x10,2,62,720.000000,23.269
+smoke_tm_baseline,clustered,10x10,2,116,720.000000,23.275
+smoke_tm_baseline,powerlaw,10x10,2,79,720.000000,23.929
+smoke_tm_phase12,random,10x10,2,62,720.000000,22.027
+smoke_tm_phase12,random,10x10,1,69,720.000000,22.666
+smoke_tm_phase12,clustered,10x10,2,67,720.000000,23.110
+smoke_tm_phase12,powerlaw,10x10,1,77,720.000000,24.476
+smoke_tm_phase12,powerlaw,10x10,2,77,720.000000,24.848
+smoke_tm_phase12,clustered,10x10,1,103,720.000000,25.907

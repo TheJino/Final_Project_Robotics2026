@@ -1,0 +1,2317 @@
+diff --git a/source/Base/BaseController.cpp b/source/Base/BaseController.cpp
+index e809b37..bf016bd 100644
+--- a/source/Base/BaseController.cpp
++++ b/source/Base/BaseController.cpp
+@@ -1,8 +1,8 @@
+ #include "BaseController.h"
+-#include <argos3/core/simulator/physics_engine/physics_engine.h>
+ #include <random>
+ 
+ using namespace std;
++using namespace argos;
+ 
+ /**
+  * Constructor for the BaseController. Several important variables are defined here.
+@@ -24,6 +24,8 @@ BaseController::BaseController() :
+ 	heading_to_nest(false),
+ 	DestinationNoiseStdev(0),
+ 	PositionNoiseStdev(0),
++	collision_counter(0),
++	collisionDelay(0),
+ 	RNG(argos::CRandom::CreateRNG("argos"))
+ {
+ 	// calculate the forage range and compensate for the robot's radius of 0.085m
+@@ -32,7 +34,8 @@ BaseController::BaseController() :
+ 	argos::Real rangeY = (ArenaSize.GetY() / 2.0) - 0.085;
+ 	ForageRangeX.Set(-rangeX, rangeX);
+ 	ForageRangeY.Set(-rangeY, rangeY);
+-	GoStraightAngleRangeInDegrees.Set(-37.5, 37.5);
++	//GoStraightAngleRangeInDegrees.Set(-37.5, 37.5);//does not work when collides with walls
++	GoStraightAngleRangeInDegrees.Set(-80, 80);
+ }
+ 
+ argos::CRadians BaseController::GetHeading() {
+@@ -96,7 +99,6 @@ void BaseController::SetTarget(argos::CVector2 t) {
+ 		argos::Real distanceToTarget = (TargetPosition - GetPosition()).Length();
+ 		argos::Real noise_x = RNG->Gaussian(DestinationNoiseStdev*distanceToTarget);
+ 		argos::Real noise_y = RNG->Gaussian(DestinationNoiseStdev*distanceToTarget);
+-		
+ 		x += noise_x;
+ 		y += noise_y;
+ 
+@@ -195,7 +197,7 @@ void BaseController::SetTargetAngleDistance(argos::Real newAngleToTurnInDegrees)
+ 	// adjusting with + 0.02 m, or + 2 cm, increases accuracy...
+ 	
+ 	argos::Real s = 0.105 * newAngleToTurnInDegrees;
+-	TicksToWaitWhileMoving = std::ceil((SimulationTicksPerSecond() * s) / RobotRotationSpeed);
++        TicksToWaitWhileMoving = std::ceil((SimulationTicksPerSecond() * s) / RobotRotationSpeed);
+ }
+ 
+ void BaseController::SetTargetTravelDistance(argos::Real newTargetDistance) {
+@@ -295,29 +297,36 @@ void BaseController::PopMovement() {
+ 
+ }
+ 
++unsigned int BaseController::GetCollisionTime(){
++ return collision_counter;
++ }
++ 
+ bool BaseController::CollisionDetection() {
+ 
+ 	argos::CVector2 collisionVector = GetCollisionVector();
+ 	argos::Real collisionAngle = ToDegrees(collisionVector.Angle()).GetValue();
+ 	bool isCollisionDetected = false;
+-
++        
+ 	if(GoStraightAngleRangeInDegrees.WithinMinBoundIncludedMaxBoundIncluded(collisionAngle)
+ 		 && collisionVector.Length() > 0.0) {
+ 	 
+ 		Stop();
+ 		 isCollisionDetected = true;
+ 		 collision_counter++;
++   
+ 		while(MovementStack.size() > 0) MovementStack.pop();
+ 
+ 		PushMovement(FORWARD, SearchStepSize);
+ 
+ 		if(collisionAngle <= 0.0)  {
+ 			//argos::LOG << collisionAngle << std::endl << collisionVector << std::endl << std::endl;
+-			SetLeftTurn(37.5 - collisionAngle);
++			SetLeftTurn(collisionAngle); //qilu 09/24/2016
+ 		} else {
+ 			//argos::LOG << collisionAngle << std::endl << collisionVector << std::endl << std::endl;
+-			SetRightTurn(37.5 + collisionAngle);
++			SetRightTurn(collisionAngle); //qilu 09/24/2016
+ 		}
++		Real randomNumber = RNG->Uniform(CRange<Real>(0.5, 1.0));
++        collisionDelay = SimulationTick() + (size_t)(randomNumber*SimulationTicksPerSecond());//qilu 10/26/2016
+ 	}
+ 
+ 	return isCollisionDetected;
+@@ -350,8 +359,9 @@ void BaseController::Move() {
+ 
+ 	if(Wait() == true) return;
+ 
+-	CollisionDetection();
+-
++	collisionFlag = CollisionDetection();
++ //double randomNumber = RNG->Uniform(argos::CRange<double>(0.0, 1.0));//qilu 09/24/2016
++ 
+ 	/* move based on the movement state flag */
+ 	switch(CurrentMovementState) {
+ 
+@@ -367,10 +377,15 @@ void BaseController::Move() {
+ 		case LEFT: {
+ 			if((TicksToWaitWhileMoving--) <= 0.0) {
+ 				Stop();
+-			} else {
++			/*} else {
++				//argos::LOG << "LEFT\n";
++				wheelActuator->SetLinearVelocity(-RobotRotationSpeed, RobotRotationSpeed);
++			}*/
++			 }else if(collisionDelay< SimulationTick() || collisionFlag){
+ 				//argos::LOG << "LEFT\n";
+ 				wheelActuator->SetLinearVelocity(-RobotRotationSpeed, RobotRotationSpeed);
+ 			}
++		    else wheelActuator->SetLinearVelocity(RobotForwardSpeed, RobotForwardSpeed);  //qilu 10/26/2016 
+ 			break;
+ 		}
+ 
+@@ -378,10 +393,15 @@ void BaseController::Move() {
+ 		case RIGHT: {
+ 			if((TicksToWaitWhileMoving--) <= 0.0) {
+ 				Stop();
+-			} else {
++			/*} else {
++				//argos::LOG << "RIGHT\n";
++				wheelActuator->SetLinearVelocity(RobotRotationSpeed, -RobotRotationSpeed);
++			}*/
++			} else if(collisionDelay< SimulationTick()|| collisionFlag){
+ 				//argos::LOG << "RIGHT\n";
+ 				wheelActuator->SetLinearVelocity(RobotRotationSpeed, -RobotRotationSpeed);
+ 			}
++            else wheelActuator->SetLinearVelocity(RobotForwardSpeed, RobotForwardSpeed);  //qilu 10/26/2016  
+ 			break;
+ 		}
+ 
+@@ -432,13 +452,13 @@ size_t BaseController::SimulationTick() {
+ }
+ 
+ size_t BaseController::SimulationTicksPerSecond() {
+-	// Use the static clock API. Looking up a physics engine by the legacy id
+-	// "default" fails on current ARGoS, where the XML engine id is "dyn2d".
+-	return static_cast<size_t>(argos::CPhysicsEngine::GetInverseSimulationClockTick());
++	//return LF.GetSimulator().GetPhysicsEngine("default").GetInverseSimulationClockTick();
++    return LF.GetSimulator().GetPhysicsEngine("dyn2d").GetInverseSimulationClockTick();//qilu 02/06/2021 
+ }
+ 
+ argos::Real BaseController::SimulationSecondsPerTick() {
+-	return argos::CPhysicsEngine::GetSimulationClockTick();
++	//return LF.GetSimulator().GetPhysicsEngine("default").GetSimulationClockTick();
++    return LF.GetSimulator().GetPhysicsEngine("dyn2d").GetSimulationClockTick();//qilu 02/06/2021
+ }
+ 
+ argos::Real BaseController::SimulationTimeInSeconds() {
+@@ -471,4 +491,4 @@ bool BaseController::IsAtTarget()
+ 	return (distanceToTarget < DistTol) ? (true) : (false);
+ }
+ 
+-//REGISTER_CONTROLLER(BaseController, "BaseController")
+\ No newline at end of file
++//REGISTER_CONTROLLER(BaseController, "BaseController")
+diff --git a/source/Base/BaseController.h b/source/Base/BaseController.h
+index 21a65e5..109c0b3 100644
+--- a/source/Base/BaseController.h
++++ b/source/Base/BaseController.h
+@@ -24,6 +24,7 @@ class BaseController : public argos::CCI_Controller {
+ 		argos::CRadians GetHeading();
+ 		argos::CVector2 GetPosition();
+ 		argos::CVector2 GetTarget();
++  unsigned int GetCollisionTime();//qilu 09/26/2016
+ 		void SetTarget(argos::CVector2 t);
+ 		void SetStartPosition(argos::CVector3 sp);
+ 		argos::CVector3 GetStartPosition();
+@@ -52,7 +53,9 @@ class BaseController : public argos::CCI_Controller {
+ 		float PositionNoiseStdev; // for introducing error in current position
+ 
+ 		size_t WaitTime;
+-
++        size_t collisionDelay;
++        bool collisionFlag;
++                
+ 		argos::CRadians TargetAngleTolerance;
+ 		argos::Real NestDistanceTolerance;
+ 		argos::CRadians NestAngleTolerance;
+diff --git a/source/Base/CMakeLists.txt b/source/Base/CMakeLists.txt
+index e1d91fa..69f80f5 100644
+--- a/source/Base/CMakeLists.txt
++++ b/source/Base/CMakeLists.txt
+@@ -5,12 +5,13 @@
+ add_library(BaseController SHARED BaseController.h
+                                   BaseController.cpp)
+ 
+-add_library(Food           SHARED Food.h
+-                                  Food.cpp)
+-
+ add_library(Pheromone      SHARED Pheromone.h
+                                   Pheromone.cpp)
+ 
++
++add_library(Nest      SHARED Nest.h
++                                  Nest.cpp)
++                                  
+ ###############################################
+ # link shared object files to dependencies
+ ###############################################
+@@ -19,8 +20,7 @@ target_link_libraries(BaseController
+                       argos3core_simulator
+                       argos3plugin_simulator_footbot
+                       argos3plugin_simulator_genericrobot)
+-
+-target_link_libraries(Food)
++target_link_libraries(Nest)
+ target_link_libraries(Pheromone)
+ 
+ ###############################################
+@@ -31,4 +31,4 @@ target_link_libraries(Pheromone)
+ #         = required for footbot sensors/actuators
+ #     argos3plugin_genericrobot
+ #         = required for general sensors/actuators
+-###############################################
+\ No newline at end of file
++###############################################
+diff --git a/source/Base/Food.cpp b/source/Base/Food.cpp
+deleted file mode 100644
+index 7cd12a2..0000000
+--- a/source/Base/Food.cpp
++++ /dev/null
+@@ -1 +0,0 @@
+-#include "Food.h"
+diff --git a/source/Base/Food.h b/source/Base/Food.h
+deleted file mode 100644
+index cac6764..0000000
+--- a/source/Base/Food.h
++++ /dev/null
+@@ -1,7 +0,0 @@
+-#ifndef IANTFOOD_H
+-#define IANTFOOD_H
+-
+-class iAntFood {
+-};
+-
+-#endif /* IANTFOOD_H */
+\ No newline at end of file
+diff --git a/source/Base/Nest.cpp b/source/Base/Nest.cpp
+new file mode 100644
+index 0000000..13afd9d
+--- /dev/null
++++ b/source/Base/Nest.cpp
+@@ -0,0 +1,67 @@
++#include "Nest.h"
++
++/*****
++ * The iAnt nest needs to keep track of four things:
++ *
++ * [1] location
++ * [2] nest id 
++ * [3] site fidelity
++ * [4] pheromone trails
++ *
++ *****/
++	Nest::Nest(){}
++	Nest::Nest(CVector2   location)
++{
++    /* required initializations */
++	   nestLocation    = location;
++    PheromoneList.clear();
++    FidelityList.clear();
++    DensityOnFidelity.clear(); //qilu 09/11/2016
++    FoodList.clear(); //qilu 09/07/2016
++    //num_collected_tags=0;
++    visited_time_point_in_minute=0;
++    nest_idx=-1;
++}
++
++/*****
++ *****/
++
++/*****
++ * Return the nest's location.
++ *****/
++CVector2 Nest::GetLocation() {
++    return nestLocation;
++}
++
++void Nest::SetLocation() {
++    nestLocation=CVector2(0.0, 0.0);
++}
++
++void Nest::SetLocation(CVector2 newLocation) {
++    nestLocation = newLocation;
++}
++
++/*void Nest::SetNestRadius(int level, Real radius){
++    NestRadius = level * radius;
++    NestRadiusSquared = NestRadius*NestRadius;
++        
++}
++
++argos::Real Nest::GetNestRadiusSquared(){
++    
++    return NestRadiusSquared;
++    }
++
++argos::Real Nest::GetNestRadius(){
++    
++    return NestRadius;
++    }
++*/
++
++void Nest:: SetNestIdx(size_t idx){
++     nest_idx = idx;
++ }
++ 
++size_t Nest:: GetNestIdx(){
++     return nest_idx;
++ } 
+diff --git a/source/Base/Nest.h b/source/Base/Nest.h
+new file mode 100644
+index 0000000..50797a7
+--- /dev/null
++++ b/source/Base/Nest.h
+@@ -0,0 +1,46 @@
++#ifndef NEST_H_
++#define NEST_H_
++
++#include <map> //qilu 09/11/2016
++#include <argos3/core/utility/math/vector2.h>
++//#include <argos3/core/utility/math/ray3.h>
++#include <argos3/core/utility/logging/argos_log.h>
++#include "Pheromone.h"
++using namespace argos;
++using namespace std;
++
++/*****
++ * Implementation of the iAnt nest object used by the iAnt MPFA. iAnts
++ * build and maintain a list of these nest objects.
++ *****/
++class Nest {
++
++	public:
++		      Nest();
++		      Nest(CVector2 location);
++		       
++		      vector<Pheromone> PheromoneList;
++        map<string, argos::CVector2> FidelityList; //qilu 09/10/2016
++        map<string, size_t> DensityOnFidelity; //qilu 09/11/2016
++        vector<CVector2> FoodList;
++        size_t num_collected_tags;
++        size_t visited_time_point_in_minute;
++        /* constructor function */
++		
++		      /* public helper functions */
++        CVector2		GetLocation();
++        void		SetLocation();
++        void		SetLocation(CVector2 newLocation); //qilu 09/11/2016
++        /*void        SetNestRadius(int level, Real radius);
++        argos::Real GetNestRadius();
++        argos::Real GetNestRadiusSquared(); */
++        void  SetNestIdx(size_t idx);
++        size_t  GetNestIdx();
++        
++	private:
++        CVector2 nestLocation;
++        size_t  nest_idx;
++        
++};
++
++#endif /* IANT_NEST_H_ */
+diff --git a/source/Base/Pheromone.cpp b/source/Base/Pheromone.cpp
+old mode 100755
+new mode 100644
+index 954c10a..b58d687
+--- a/source/Base/Pheromone.cpp
++++ b/source/Base/Pheromone.cpp
+@@ -13,14 +13,15 @@
+ Pheromone::Pheromone(argos::CVector2              newLocation,
+                              std::vector<argos::CVector2> newTrail,
+                              argos::Real                  newTime,
+-                             argos::Real                  newDecayRate)
++                             argos::Real                  newDecayRate,
++                             size_t                       density)
+ {
+     /* required initializations */
+ 	location    = newLocation;
+-  trail       = newTrail;
++    trail       = newTrail;
+ 	lastUpdated = newTime;
+ 	decayRate   = newDecayRate;
+-
++    ResourceDensity = density;
+     /* standardized initializations */
+ 	weight      = 1.0;
+ 	threshold   = 0.001;
+@@ -36,6 +37,10 @@ void Pheromone::Update(argos::Real time) {
+     lastUpdated = time;
+ }
+ 
++void Pheromone::UpdateLocation(argos::CVector2  location){ //qilu 09/12/2016
++
++
++}
+ /*****
+  * Turns off a pheromone and makes it inactive.
+  *****/
+@@ -63,6 +68,9 @@ std::vector<argos::CVector2> Pheromone::GetTrail() {
+ argos::Real Pheromone::GetWeight() {
+ 	return weight;
+ }
++size_t  Pheromone::GetResourceDensity(){
++    return ResourceDensity;
++}
+ 
+ /*****
+  * Is the pheromone active and usable?
+diff --git a/source/Base/Pheromone.h b/source/Base/Pheromone.h
+index 606f18c..e34d2c2 100644
+--- a/source/Base/Pheromone.h
++++ b/source/Base/Pheromone.h
+@@ -12,27 +12,30 @@ class Pheromone {
+     public:
+ 
+         /* constructor function */
+-		Pheromone(argos::CVector2 newLocation, std::vector<argos::CVector2> newTrail, argos::Real newTime, argos::Real newDecayRate);
++        Pheromone(argos::CVector2 newLocation, std::vector<argos::CVector2> newTrail, argos::Real newTime, argos::Real newDecayRate, size_t density);
+ 
+         /* public helper functions */
+         void                         Update(argos::Real time);
++        void                         UpdateLocation(argos::CVector2  location); //qilu 09/12/2016
+         void                         Deactivate();
+-		argos::CVector2              GetLocation();
++        argos::CVector2              GetLocation();
+         std::vector<argos::CVector2> GetTrail();
+-		argos::Real                  GetWeight();
+-        bool                         IsActive();
++        argos::Real                  GetWeight();
++        size_t                       GetResourceDensity();
++        bool                          IsActive();
++        argos::CVector2              location;
++        size_t ResourceDensity;
+ 
+ 	private:
+ 
+         /* pheromone position variables */
+-		argos::CVector2              location;
+-        std::vector<argos::CVector2> trail;
+ 
++        std::vector<argos::CVector2> trail;
+         /* pheromone component variables */
+-		argos::Real lastUpdated;
+-		argos::Real decayRate;
+-		argos::Real weight;
+-		argos::Real threshold;
++        argos::Real lastUpdated;
++        argos::Real decayRate;
++        argos::Real weight;
++        argos::Real threshold;
+ };
+ 
+ #endif /* IANT_PHEROMONE_H */
+diff --git a/source/CPFA/CMakeLists.txt b/source/CPFA/CMakeLists.txt
+index 0a03f3c..9feb190 100644
+--- a/source/CPFA/CMakeLists.txt
++++ b/source/CPFA/CMakeLists.txt
+@@ -1,16 +1,12 @@
++
+ ###############################################
+ # define shared object files
+ ###############################################
+ 
+-set(loop_source_files CPFA_loop_functions.h CPFA_loop_functions.cpp)
+-
+-# Older releases used ARGOS_COMPILE_QTOPENGL. Current ARGoSConfig.cmake
+-# exposes ARGOS_QTOPENGL_FOUND after find_package(ARGoS).
+-if(ARGOS_QTOPENGL_FOUND)
+-  set(loop_source_files ${loop_source_files} CPFA_qt_user_functions.h CPFA_qt_user_functions.cpp)
+-endif()
+-
+-add_library(CPFA_loop_functions SHARED ${loop_source_files})
++add_library(CPFA_loop_functions SHARED CPFA_loop_functions.h
++                                       CPFA_loop_functions.cpp
++                                       CPFA_qt_user_functions.h
++                                       CPFA_qt_user_functions.cpp)
+ 
+ add_library(CPFA_controller     SHARED CPFA_controller.h
+                                        CPFA_controller.cpp
+@@ -21,26 +17,16 @@ add_library(CPFA_controller     SHARED CPFA_controller.h
+ # link shared object files to dependencies
+ ###############################################
+ 
+-target_link_libraries(
+-  CPFA_controller
+-  BaseController
+-  Pheromone
+-)
+-
+-set(loop_libraries
+-  CPFA_controller
+-  argos3core_simulator
+-  argos3plugin_simulator_entities
+-  argos3plugin_simulator_footbot
+-  argos3plugin_simulator_genericrobot
+-)
+-
+-if(ARGOS_QTOPENGL_FOUND)
+-  set(loop_libraries
+-    ${loop_libraries}
+-    argos3plugin_simulator_qtopengl
+-    ${ARGOS_QTOPENGL_LIBRARIES}
+-  )
+-endif()
+-
+-target_link_libraries(CPFA_loop_functions ${loop_libraries})
++target_link_libraries(CPFA_controller
++                      BaseController
++                      Pheromone
++                      Nest)
++
++target_link_libraries(CPFA_loop_functions
++                      CPFA_controller
++                      argos3core_simulator
++                      argos3plugin_simulator_entities
++                      argos3plugin_simulator_footbot
++                      argos3plugin_simulator_genericrobot
++                      argos3plugin_simulator_qtopengl
++                      ${ARGOS_QTOPENGL_LIBRARIES})
+diff --git a/source/CPFA/CPFA_controller.cpp b/source/CPFA/CPFA_controller.cpp
+index 631781c..76301a0 100644
+--- a/source/CPFA/CPFA_controller.cpp
++++ b/source/CPFA/CPFA_controller.cpp
+@@ -14,8 +14,12 @@ CPFA_controller::CPFA_controller() :
+ 	LoopFunctions(NULL),
+ 	survey_count(0),
+ 	isUsingPheromone(0),
+-    SiteFidelityPosition(1000, 1000),
+-    updateFidelity(false)
++    SiteFidelityPosition(1000, 1000), 
++        searchingTime(0),
++        travelingTime(0),
++        startTime(0),
++    m_pcLEDs(NULL),
++        updateFidelity(false)
+ {
+ }
+ 
+@@ -39,11 +43,15 @@ void CPFA_controller::Init(argos::TConfigurationNode &node) {
+ 
+ 	argos::CVector2 p(GetPosition());
+ 	SetStartPosition(argos::CVector3(p.GetX(), p.GetY(), 0.0));
+-
++	
+ 	FoodDistanceTolerance *= FoodDistanceTolerance;
+ 	SetIsHeadingToNest(true);
+-	SetTarget(argos::CVector2(0,0));
+-    controllerID= GetId();
++	//qilu 10/21/2016 Let robots start to search immediately
++	SetTarget(p);
++        controllerID= GetId();
++    m_pcLEDs   = GetActuator<CCI_LEDsActuator>("leds");
++    controllerID= GetId();//qilu 07/26/2016
++		m_pcLEDs->SetAllColors(CColor::GREEN);
+ }
+ 
+ void CPFA_controller::ControlStep() {
+@@ -102,15 +110,23 @@ void CPFA_controller::ControlStep() {
+ }
+ 
+ void CPFA_controller::Reset() {
+-	num_targets_collected = 0;
+-
+-	/* pheromone trail variables */
++ num_targets_collected =0;
++ isHoldingFood   = false;
++    isInformed      = false;
++    SearchTime      = 0;
++    ResourceDensity = 0;
++    collisionDelay = 0;
++    
++  	LoopFunctions->CollisionTime=0; //qilu 09/26/2016
++    
++    
++    /* Set LED color */
++    /* m_pcLEDs->SetAllColors(CColor::BLACK); //qilu 09/04 */
++    SetTarget(LoopFunctions->NestPosition); //qilu 09/08
+     updateFidelity = false;
+-	TrailToShare.clear();
+-	TrailToFollow.clear();
+-	MyTrail.clear();
+-
+-	/* robot position variables */
++    TrailToShare.clear();
++    TrailToFollow.clear();
++    	MyTrail.clear();
+ 
+ 	myTrail.clear();
+ 
+@@ -134,13 +150,13 @@ void CPFA_controller::CPFA() {
+ 		// depart from nest after food drop off or simulation start
+ 		case DEPARTING:
+ 			//argos::LOG << "DEPARTING" << std::endl;
+-			SetIsHeadingToNest(false);
++			//SetIsHeadingToNest(false);
+ 			Departing();
+ 			break;
+ 		// after departing(), once conditions are met, begin searching()
+ 		case SEARCHING:
+ 			//argos::LOG << "SEARCHING" << std::endl;
+-			SetIsHeadingToNest(false);
++			//SetIsHeadingToNest(false);
+ 			if((SimulationTick() % (SimulationTicksPerSecond() / 2)) == 0) {
+ 				Searching();
+ 			}
+@@ -148,21 +164,22 @@ void CPFA_controller::CPFA() {
+ 		// return to nest after food pick up or giving up searching()
+ 		case RETURNING:
+ 			//argos::LOG << "RETURNING" << std::endl;
+-			SetIsHeadingToNest(true);
++			//SetIsHeadingToNest(true);
+ 			Returning();
+ 			break;
+ 		case SURVEYING:
+ 			//argos::LOG << "SURVEYING" << std::endl;
+-			SetIsHeadingToNest(false);
++			//SetIsHeadingToNest(false);
+ 			Surveying();
+ 			break;
+ 	}
+ }
+ 
+ bool CPFA_controller::IsInTheNest() {
++    
+ 	return ((GetPosition() - LoopFunctions->NestPosition).SquareLength()
+ 		< LoopFunctions->NestRadiusSquared);
+-}
++	}
+ 
+ void CPFA_controller::SetLoopFunctions(CPFA_loop_functions* lf) {
+ 	LoopFunctions = lf;
+@@ -180,7 +197,7 @@ void CPFA_controller::SetLoopFunctions(CPFA_loop_functions* lf) {
+ 	hostname[1023] = '\0';                    
+ 	gethostname(hostname, 1023);  
+ 
+-	ss << "CPFA-"<<GIT_BRANCH<<"-"<<GIT_COMMIT_HASH<<"-"
++	/* ss << "CPFA-"<<GIT_BRANCH<<"-"<<GIT_COMMIT_HASH<<"-"
+ 		<< hostname << '-'
+ 		<< getpid() << '-'
+ 		<< (now->tm_year) << '-'
+@@ -192,7 +209,8 @@ void CPFA_controller::SetLoopFunctions(CPFA_loop_functions* lf) {
+ 
+ 		string results_file_name = ss.str();
+ 		results_full_path = results_path+"/"+results_file_name;
+-
++         */
++         
+ 	// Only the first robot should do this:	 
+ 	if (GetId().compare("CPFA_0") == 0) {
+ 		/*
+@@ -236,176 +254,188 @@ void CPFA_controller::SetLoopFunctions(CPFA_loop_functions* lf) {
+ 
+ void CPFA_controller::Departing()
+ {
+-	argos::Real distanceToTarget = (GetPosition() - GetTarget()).Length();
+-	argos::Real randomNumber = RNG->Uniform(argos::CRange<argos::Real>(0.0, 1.0));
+-
+-	/*
+-	ofstream log_output_stream;
+-	log_output_stream.open("cpfa_log.txt", ios::app);
+-	log_output_stream << "Distance to target: " << distanceToTarget << endl;
+-	log_output_stream << "Current Position: " << GetPosition() << ", Target: " << GetTarget() << endl;
+-	log_output_stream.close();
+-	*/
+-
+-	/* When not informed, continue to travel until randomly switching to the searching state. */
+-	if((SimulationTick() % (SimulationTicksPerSecond() / 2)) == 0) {
+-		if(!isInformed){
+-   if(randomNumber < LoopFunctions->ProbabilityOfSwitchingToSearching && GetTarget() != argos::CVector2(0,0)) {
+-     Stop();
+-     SearchTime = 0;
+-			  CPFA_state = SEARCHING;
+-			  argos::Real USV = LoopFunctions->UninformedSearchVariation.GetValue();
+-			  argos::Real rand = RNG->Gaussian(USV);
+-			  argos::CRadians rotation(rand);
+-			  argos::CRadians angle1(rotation.UnsignedNormalize());
+-			  argos::CRadians angle2(GetHeading().UnsignedNormalize());
+-			  argos::CRadians turn_angle(angle1 + angle2);
+-			  argos::CVector2 turn_vector(SearchStepSize, turn_angle);
++     //LOG<<"Departing..."<<endl;
++	    argos::Real distanceToTarget = (GetPosition() - GetTarget()).Length();
++	    argos::Real randomNumber = RNG->Uniform(argos::CRange<argos::Real>(0.0, 1.0));
++
++	    /*
++	    ofstream log_output_stream;
++	    log_output_stream.open("cpfa_log.txt", ios::app);
++	    log_output_stream << "Distance to target: " << distanceToTarget << endl;
++	    log_output_stream << "Current Position: " << GetPosition() << ", Target: " << GetTarget() << endl;
++	    log_output_stream.close();
++	    */
++
++    	/* When not informed, continue to travel until randomly switching to the searching state. */
++	    if((SimulationTick() % (SimulationTicksPerSecond() / 2)) == 0) {
++		       if(isInformed == false){
++		           if(SimulationTick()%(5*SimulationTicksPerSecond())==0 && randomNumber < LoopFunctions->ProbabilityOfSwitchingToSearching){
++                 //LOG<<"Switch to search..."<<endl;
++                 Stop();
++                 SearchTime = 0;
++                 CPFA_state = SEARCHING;
++                 travelingTime+=SimulationTick()-startTime;//qilu 10/22
++                 startTime = SimulationTick();//qilu 10/22
+             
+-			  SetIsHeadingToNest(false);
+-			  SetTarget(turn_vector + GetPosition());
+-		  }
+-    else if(distanceToTarget < TargetDistanceTolerance) {
+-     SetRandomSearchLocation();
+-    }
+-  }
+-	}
+-	
+-	/* Are we informed? I.E. using site fidelity or pheromones. */	
+-	if(isInformed && distanceToTarget < TargetDistanceTolerance) {
++                 argos::Real USV = LoopFunctions->UninformedSearchVariation.GetValue();
++                 argos::Real rand = RNG->Gaussian(USV);
++                 argos::CRadians rotation(rand);
++                 argos::CRadians angle1(rotation.UnsignedNormalize());
++                 argos::CRadians angle2(GetHeading().UnsignedNormalize());
++                 argos::CRadians turn_angle(angle1 + angle2);
++                 argos::CVector2 turn_vector(SearchStepSize, turn_angle);
++                 SetIsHeadingToNest(false);
++                 SetTarget(turn_vector + GetPosition());
++             }
++             else if(distanceToTarget < TargetDistanceTolerance){
++                 SetRandomSearchLocation();
++             }
++         }
++     }
+ 	
+-		//ofstream log_output_stream;
+-		//log_output_stream.open("cpfa_log.txt", ios::app);
+-		//log_output_stream << "Reached waypoint: " << SiteFidelityPosition << endl;
++     /* Are we informed? I.E. using site fidelity or pheromones. */	
++     if(isInformed && distanceToTarget < TargetDistanceTolerance) {
++          //ofstream log_output_stream;
++          //log_output_stream.open("cpfa_log.txt", ios::app);
++          //log_output_stream << "Reached waypoint: " << SiteFidelityPosition << endl;
++        
++          SearchTime = 0;
++          CPFA_state = SEARCHING;
++          travelingTime+=SimulationTick()-startTime;//qilu 10/22
++          startTime = SimulationTick();//qilu 10/22
++
++          if(isUsingSiteFidelity) {
++               isUsingSiteFidelity = false;
++               SetFidelityList();
++               //log_output_stream << "After SetFidelityList: " << SiteFidelityPosition << endl;
++               //log_output_stream.close();
++          }
++     }
++
+ 
+-		SearchTime = 0;
+-		CPFA_state = SEARCHING;
+-	
+-		if(isUsingSiteFidelity == true) {
+-			isUsingSiteFidelity = false;
+-			SetFidelityList();
+-			//log_output_stream << "After SetFidelityList: " << SiteFidelityPosition << endl;
+-			//log_output_stream.close();
+-		}
+-	}
+ }
+ 
+ void CPFA_controller::Searching() {
++ //LOG<<"Searching..."<<endl;
+ 	// "scan" for food only every half of a second
+-	//if((SimulationTick() % (SimulationTicksPerSecond() / 2)) == 0) {
++	if((SimulationTick() % (SimulationTicksPerSecond() / 2)) == 0) {
+ 		SetHoldingFood();
+-	//}
+-
++	}
+ 	// When not carrying food, calculate movement.
+ 	if(IsHoldingFood() == false) {
+-		argos::CVector2 distance = GetPosition() - GetTarget();
+-		argos::Real     random   = RNG->Uniform(argos::CRange<argos::Real>(0.0, 1.0));
+-
+-		// If we reached our target search location, set a new one. The 
+-		// new search location calculation is different based on whether
+-		// we are currently using informed or uninformed search.
+-		if(distance.SquareLength() < TargetDistanceTolerance) {
+-
+-			// randomly give up searching
+-			if(random < LoopFunctions->ProbabilityOfReturningToNest) {
++		   argos::CVector2 distance = GetPosition() - GetTarget();
++		   argos::Real     random   = RNG->Uniform(argos::CRange<argos::Real>(0.0, 1.0));
++     
++     // If we reached our target search location, set a new one. The 
++     // new search location calculation is different based on whether
++     // we are currently using informed or uninformed search.
++     if(distance.SquareLength() < TargetDistanceTolerance) {
++         // randomly give up searching
++         if(SimulationTick()% (5*SimulationTicksPerSecond())==0 && random < LoopFunctions->ProbabilityOfReturningToNest) {
++             
+              SetFidelityList();
+-   	         TrailToShare.clear();
+-				SetIsHeadingToNest(true);
+-				SetTarget(LoopFunctions->NestPosition);
+-				isGivingUpSearch = true;
+-	         LoopFunctions->FidelityList.erase(controllerID); 
++	      TrailToShare.clear();
++             SetIsHeadingToNest(true);
++             SetTarget(LoopFunctions->NestPosition);
++             isGivingUpSearch = true;
++	     LoopFunctions->FidelityList.erase(controllerID);
+              isUsingSiteFidelity = false; 
+              updateFidelity = false; 
+-				CPFA_state = RETURNING;
+-			
+-				/*
+-				ofstream log_output_stream;
+-				log_output_stream.open("giveup.txt", ios::app);
+-				log_output_stream << "Give up: " << SimulationTick() / SimulationTicksPerSecond() << endl;
+-				log_output_stream.close();
+-				*/
+-
+-				return;
+-			}
+-
+-			// uninformed search
+-			if(isInformed == false) {
+-				argos::Real USCV = LoopFunctions->UninformedSearchVariation.GetValue();
+-				argos::Real rand = RNG->Gaussian(USCV);
+-				argos::CRadians rotation(rand);
+-				argos::CRadians angle1(rotation);
+-				argos::CRadians angle2(GetHeading());
+-				argos::CRadians turn_angle(angle1 + angle2);
+-				argos::CVector2 turn_vector(SearchStepSize, turn_angle);
+-
+-				//argos::LOG << "UNINFORMED SEARCH: rotation: " << angle1 << std::endl;
+-				//argos::LOG << "UNINFORMED SEARCH: old heading: " << angle2 << std::endl;
+-
+-				/*
+-				ofstream log_output_stream;
+-				log_output_stream.open("uninformed_angle1.log", ios::app);
+-				log_output_stream << angle1.GetValue() << endl;
+-				log_output_stream.close();
+-
+-				log_output_stream.open("uninformed_angle2.log", ios::app);
+-				log_output_stream << angle2.GetValue() << endl;
+-				log_output_stream.close();
+-
+-				log_output_stream.open("uninformed_turning_angle.log", ios::app);
+-				log_output_stream << turn_angle.GetValue() << endl;
+-				log_output_stream.close();
+-				*/
+-				SetIsHeadingToNest(false);
+-				SetTarget(turn_vector + GetPosition());
+-			}
+-			// informed search
+-			else if(isInformed == true) {
+-				
+-				SetIsHeadingToNest(false);
+-				
+-				if(IsAtTarget()) {
+-				    size_t          t           = SearchTime++;
+-				    argos::Real     twoPi       = (argos::CRadians::TWO_PI).GetValue();
+-				    argos::Real     pi          = (argos::CRadians::PI).GetValue();
+-				    argos::Real     isd         = LoopFunctions->RateOfInformedSearchDecay;
+-				    argos::Real     correlation = GetExponentialDecay((2.0 * twoPi) - LoopFunctions->UninformedSearchVariation.GetValue(), t, isd);
+-				    argos::Real     rand = RNG->Gaussian(correlation + LoopFunctions->UninformedSearchVariation.GetValue());
+-				    argos::CRadians rotation(GetBound(rand, -pi, pi));
+-				    argos::CRadians angle1(rotation);
+-				    argos::CRadians angle2(GetHeading());
+-				    argos::CRadians turn_angle(angle2 + angle1);
+-				    argos::CVector2 turn_vector(SearchStepSize, turn_angle);
+-
+-				    //argos::LOG << "INFORMED SEARCH: rotation: " << angle1 << std::endl;
+-				    //argos::LOG << "INFORMED SEARCH: old heading: " << angle2 << std::endl;
+-
+-				    /*
+-				    ofstream log_output_stream;
+-				    log_output_stream.open("informed_angle1.log", ios::app);
+-				    log_output_stream << angle1.GetValue() << endl;
+-				    log_output_stream.close();
+-
+-    				log_output_stream.open("informed_angle2.log", ios::app);
+-	    			log_output_stream << angle2.GetValue() << endl;
+-	    			log_output_stream.close();
+-
+-	    			log_output_stream.open("informed_turning_angle.log", ios::app);
+-	    			log_output_stream << turn_angle.GetValue() << endl;
+-	    			log_output_stream.close();
+-	    			*/
+-				    SetTarget(turn_vector + GetPosition());
+-				}
+-			}
+-		}
+-		else {
+-			//argos::LOG << "SEARCH: Haven't reached destination. " << GetPosition() << "," << GetTarget() << std::endl;
+-		}
++             CPFA_state = RETURNING;
++             searchingTime+=SimulationTick()-startTime;
++             startTime = SimulationTick();
++
++             /*
++             ofstream log_output_stream;
++             log_output_stream.open("giveup.txt", ios::app);
++             log_output_stream << "Give up: " << SimulationTick() / SimulationTicksPerSecond() << endl;
++             log_output_stream.close();
++             */
++     
++             return; 
++             
++         }
++         argos::Real USCV = LoopFunctions->UninformedSearchVariation.GetValue();
++         argos::Real rand = RNG->Gaussian(USCV);
++
++         // uninformed search
++         if(isInformed == false) {
++          argos::CRadians rotation(rand);
++          argos::CRadians angle1(rotation);
++          argos::CRadians angle2(GetHeading());
++          argos::CRadians turn_angle(angle1 + angle2);
++          argos::CVector2 turn_vector(SearchStepSize, turn_angle);
++      
++          //argos::LOG << "UNINFORMED SEARCH: rotation: " << angle1 << std::endl;
++          //argos::LOG << "UNINFORMED SEARCH: old heading: " << angle2 << std::endl;
++      
++          /*
++          ofstream log_output_stream;
++          log_output_stream.open("uninformed_angle1.log", ios::app);
++          log_output_stream << angle1.GetValue() << endl;
++          log_output_stream.close();
++      
++          log_output_stream.open("uninformed_angle2.log", ios::app);
++          log_output_stream << angle2.GetValue() << endl;
++          log_output_stream.close();
++      
++          log_output_stream.open("uninformed_turning_angle.log", ios::app);
++          log_output_stream << turn_angle.GetValue() << endl;
++          log_output_stream.close();
++          */
++          SetIsHeadingToNest(false);
++          SetTarget(turn_vector + GetPosition());
++         }
++         // informed search
++         else{
++          
++              SetIsHeadingToNest(false);
++              
++              if(IsAtTarget()) {
++                  size_t          t           = SearchTime++;
++                  argos::Real     twoPi       = (argos::CRadians::TWO_PI).GetValue();
++                  argos::Real     pi          = (argos::CRadians::PI).GetValue();
++                  argos::Real     isd         = LoopFunctions->RateOfInformedSearchDecay;
++	                  /*argos::Real     correlation = GetExponentialDecay((2.0 * twoPi) - LoopFunctions->UninformedSearchVariation.GetValue(), t, isd);
++	                  argos::Real     rand = RNG->Gaussian(correlation + LoopFunctions->UninformedSearchVariation.GetValue());
++	                       */ //qilu 09/24/2016
++	                  Real correlation = GetExponentialDecay(rand, t, isd);
++	                  //argos::CRadians rotation(GetBound(rand, -pi, pi));
++	                  argos::CRadians rotation(GetBound(correlation, -pi, pi));//qilu 09/24/2016
++                  argos::CRadians angle1(rotation);
++                  argos::CRadians angle2(GetHeading());
++                  argos::CRadians turn_angle(angle2 + angle1);
++                  argos::CVector2 turn_vector(SearchStepSize, turn_angle);
++          
++                  //argos::LOG << "INFORMED SEARCH: rotation: " << angle1 << std::endl;
++                  //argos::LOG << "INFORMED SEARCH: old heading: " << angle2 << std::endl;
++          
++                  /*
++                  ofstream log_output_stream;
++                  log_output_stream.open("informed_angle1.log", ios::app);
++                  log_output_stream << angle1.GetValue() << endl;
++                  log_output_stream.close();
++          
++                  log_output_stream.open("informed_angle2.log", ios::app);
++                  log_output_stream << angle2.GetValue() << endl;
++                  log_output_stream.close();
++          
++                  log_output_stream.open("informed_turning_angle.log", ios::app);
++                  log_output_stream << turn_angle.GetValue() << endl;
++                  log_output_stream.close();
++                  */
++                  SetTarget(turn_vector + GetPosition());
++              }
++         }
++		   }
++		   else {
++			      //argos::LOG << "SEARCH: Haven't reached destination. " << GetPosition() << "," << GetTarget() << std::endl;
++		   }
+ 	}
+ 	else {
+-		//argos::LOG << "SEARCH: Carrying food." << std::endl;
++		   //argos::LOG << "SEARCH: Carrying food." << std::endl;
+ 	}
+ 
+-		
+ 	// Food has been found, change state to RETURNING and go to the nest
+ 	//else {
+ 	//	SetTarget(LoopFunctions->NestPosition);
+@@ -416,6 +446,7 @@ void CPFA_controller::Searching() {
+ // Cause the robot to rotate in place as if surveying the surrounding targets
+ // Turns 36 times by 10 degrees
+ void CPFA_controller::Surveying() {
++ //LOG<<"Surveying..."<<endl;
+ 	if (survey_count <= 4) { 
+ 		CRadians rotation(survey_count*3.14/2); // divide by 10 so the vecot is small and the linear motion is minimized
+ 		argos::CVector2 turn_vector(SearchStepSize, rotation.SignedNormalize());
+@@ -434,10 +465,13 @@ void CPFA_controller::Surveying() {
+ 	}
+ 	// Set the survey countdown
+ 	else {
+-		SetIsHeadingToNest(true); // Turn off error for this
+-		SetTarget(LoopFunctions->NestPosition);
++		SetIsHeadingToNest(false); // Turn on error for this
++		SetTarget(LoopFunctions->NestPosition); 
+ 		CPFA_state = RETURNING;
+ 		survey_count = 0; // Reset
++                searchingTime+=SimulationTick()-startTime;//qilu 10/22
++                startTime = SimulationTick();//qilu 10/22
++            
+ 	}
+ }
+ 
+@@ -448,72 +482,97 @@ void CPFA_controller::Surveying() {
+  * up on searching and is returning to the nest.
+  *****/
+ void CPFA_controller::Returning() {
++ //LOG<<"Returning..."<<endl;
+ 	//SetHoldingFood();
+-	//SetTarget(LoopFunctions->NestPosition);
+ 
+ 	// Are we there yet? (To the nest, that is.)
+-	if(IsInTheNest() == true) {
++	if(IsInTheNest()) {
+ 		// Based on a Poisson CDF, the robot may or may not create a pheromone
+-		// located at the last place it picked up food.
+-		argos::Real poissonCDF_pLayRate    = GetPoissonCDF(ResourceDensity, LoopFunctions->RateOfLayingPheromone);
+-		argos::Real poissonCDF_sFollowRate = GetPoissonCDF(ResourceDensity, LoopFunctions->RateOfSiteFidelity);
+-		argos::Real r1 = RNG->Uniform(argos::CRange<argos::Real>(0.0, 1.0));
+-		argos::Real r2 = RNG->Uniform(argos::CRange<argos::Real>(0.0, 1.0));
+-
+-		if (isHoldingFood) { 
+-	          num_targets_collected++;
+-	          LoopFunctions->currNumCollectedFood++;
+-	          LoopFunctions->setScore(num_targets_collected);
+-			if(poissonCDF_pLayRate > r1 && updateFidelity) {
+-				TrailToShare.push_back(LoopFunctions->NestPosition); // For drawing the waypoints
+-				argos::Real timeInSeconds = (argos::Real)(SimulationTick() / SimulationTicksPerSecond());
+-				Pheromone sharedPheromone(SiteFidelityPosition, TrailToShare, timeInSeconds, LoopFunctions->RateOfPheromoneDecay);
+-				LoopFunctions->PheromoneList.push_back(sharedPheromone);
+-				TrailToShare.clear();
+-				sharedPheromone.Deactivate(); // make sure this won't get re-added later...
+-			}
+-            TrailToShare.clear();
+-		}
+-
+-		// Determine probabilistically whether to use site fidelity, pheromone
+-		// trails, or random search.
+-		//ofstream log_output_stream;
+-		//log_output_stream.open("cpfa_log.txt", ios::app);
+-		//log_output_stream << "At the nest." << endl;	    
+-		 
+-		// use site fidelity
+-		if((updateFidelity == true) && (poissonCDF_sFollowRate > r2)) {
+-			//log_output_stream << "Using site fidelity" << endl;
+-	
+-			SetIsHeadingToNest(false);
+-			SetTarget(SiteFidelityPosition);
+-			isInformed = true;
+-		}
+-		// use pheromone waypoints
+-		else if(SetTargetPheromone() == true) {
+-			//log_output_stream << "Using site pheremone" << endl;	    
+-			isInformed = true;
+-			isUsingSiteFidelity = false;
+-		}
+-		// use random search
+-		else {
+-			//log_output_stream << "Using random search" << endl;	    
+-			SetRandomSearchLocation();
+-			isInformed = false;
+-			isUsingSiteFidelity = false;
+-		}
+-
+-		isGivingUpSearch = false;
+-		CPFA_state = DEPARTING;   
+-		isHoldingFood = false;
++	    // located at the last place it picked up food.
++	    argos::Real poissonCDF_pLayRate    = GetPoissonCDF(ResourceDensity, LoopFunctions->RateOfLayingPheromone);
++	    argos::Real poissonCDF_sFollowRate = GetPoissonCDF(ResourceDensity, LoopFunctions->RateOfSiteFidelity);
++	    argos::Real r1 = RNG->Uniform(argos::CRange<argos::Real>(0.0, 1.0));
++	    argos::Real r2 = RNG->Uniform(argos::CRange<argos::Real>(0.0, 1.0));
++	    if (isHoldingFood) { 
++          //drop off the food and display in the nest 
++          argos::CVector2 placementPosition;
++          placementPosition.Set(LoopFunctions->NestPosition.GetX()+RNG->Gaussian(LoopFunctions->NestRadius/1.2, 0.5), LoopFunctions->NestPosition.GetY()+RNG->Gaussian(LoopFunctions->NestRadius/1.2, 0.5));
++          
++          while((placementPosition-LoopFunctions->NestPosition).SquareLength()>pow(LoopFunctions->NestRadius/2.0-LoopFunctions->FoodRadius, 2))
++              placementPosition.Set(LoopFunctions->NestPosition.GetX()+RNG->Gaussian(LoopFunctions->NestRadius/1.2, 0.5), LoopFunctions->NestPosition.GetY()+RNG->Gaussian(LoopFunctions->NestRadius/1.2, 0.5));
++     
++          LoopFunctions->CollectedFoodList.push_back(placementPosition);
++          //Update the location of the nest qilu 09/10
++          num_targets_collected++;
++		  LoopFunctions->currNumCollectedFood++;
++          LoopFunctions->setScore(num_targets_collected);
++          if(poissonCDF_pLayRate > r1 && updateFidelity) {
++	            TrailToShare.push_back(LoopFunctions->NestPosition); //qilu 07/26/2016
++                argos::Real timeInSeconds = (argos::Real)(SimulationTick() / SimulationTicksPerSecond());
++		        Pheromone sharedPheromone(SiteFidelityPosition, TrailToShare, timeInSeconds, LoopFunctions->RateOfPheromoneDecay, ResourceDensity);
++                LoopFunctions->PheromoneList.push_back(sharedPheromone);
++                sharedPheromone.Deactivate(); // make sure this won't get re-added later...
++          }
++          TrailToShare.clear();  
++	    }
++
++	    // Determine probabilistically whether to use site fidelity, pheromone
++	    // trails, or random search.
++	    //ofstream log_output_stream;
++	    //log_output_stream.open("cpfa_log.txt", ios::app);
++	    //log_output_stream << "At the nest." << endl;	    
++	 
++	    // use site fidelity
++	    if(updateFidelity && poissonCDF_sFollowRate > r2) {
++		    //log_output_stream << "Using site fidelity" << endl;
++		        SetIsHeadingToNest(false);
++		        SetTarget(SiteFidelityPosition);
++		        isInformed = true;
++	    }
++      // use pheromone waypoints
++      else if(SetTargetPheromone()) {
++          //log_output_stream << "Using site pheremone" << endl;
++          isInformed = true;
++          isUsingSiteFidelity = false;
++      }
++       // use random search
++      else {
++           //log_output_stream << "Using random search" << endl;
++            SetRandomSearchLocation();
++            isInformed = false;
++            isUsingSiteFidelity = false;
++      }
+ 
+-		//log_output_stream.close();
+-	}
++	isGivingUpSearch = false;
++	CPFA_state = DEPARTING;   
++        isHoldingFood = false; 
++        travelingTime+=SimulationTick()-startTime;//qilu 10/22
++        startTime = SimulationTick();//qilu 10/22
++                
++    }
+ 	// Take a small step towards the nest so we don't overshoot by too much is we miss it
+-	else {
+-		SetIsHeadingToNest(true); // Turn off error for this
+-		SetTarget(LoopFunctions->NestPosition);
+-	}		
++    else 
++    {
++        if(IsAtTarget())
++        {
++        //argos::LOG<<"heading to true in returning"<<endl;
++        //SetIsHeadingToNest(false); // Turn off error for this
++        //SetTarget(LoopFunctions->NestPosition);
++        //randomly search for the nest
++        argos::Real USCV = LoopFunctions->UninformedSearchVariation.GetValue();
++        argos::Real rand = RNG->Gaussian(USCV);
++
++        argos::CRadians rotation(rand);
++        argos::CRadians angle1(rotation);
++        argos::CRadians angle2(GetHeading());
++        argos::CRadians turn_angle(angle1 + angle2);
++        argos::CVector2 turn_vector(SearchStepSize, turn_angle);
++        SetIsHeadingToNest(false);
++        SetTarget(turn_vector + GetPosition());
++        }
++        //detect other robots in its camera view
++        
++    }		
+ }
+ 
+ void CPFA_controller::SetRandomSearchLocation() {
+@@ -556,37 +615,52 @@ void CPFA_controller::SetHoldingFood() {
+ 		// No, the iAnt isn't holding food. Check if we have found food at our
+ 		// current position and update the food list if we have.
+ 
+-		std::vector<argos::CVector2> newFoodList;
+-		std::vector<argos::CColor> newFoodColoringList;
+-		size_t i = 0, j = 0;
+-      if(CPFA_state != RETURNING){
+-		for(i = 0; i < LoopFunctions->FoodList.size(); i++) {
+-			if((GetPosition() - LoopFunctions->FoodList[i]).SquareLength() < FoodDistanceTolerance ) {
+-				// We found food! Calculate the nearby food density.
+-				isHoldingFood = true;
+-				CPFA_state = SURVEYING;
+-				j = i + 1;
+-				break;
+-			} else {
+-				//Return this unfound-food position to the list
+-				newFoodList.push_back(LoopFunctions->FoodList[i]);
+-				newFoodColoringList.push_back(LoopFunctions->FoodColoringList[i]);
+-			}
+-		}
+-
+-		for(; j < LoopFunctions->FoodList.size(); j++) {
+-			newFoodList.push_back(LoopFunctions->FoodList[j]);
+-			newFoodColoringList.push_back(LoopFunctions->FoodColoringList[j]);
+-		}
+-}
+-		// We picked up food. Update the food list minus what we picked up.
+-		if(IsHoldingFood() == true) {
+-			SetIsHeadingToNest(true);
+-			SetTarget(LoopFunctions->NestPosition);
+-			LoopFunctions->FoodList = newFoodList;
++		    std::vector<argos::CVector2> newFoodList;
++		    std::vector<argos::CColor> newFoodColoringList;
++		    size_t i = 0, j = 0;
++      //if(CPFA_state != RETURNING){
++		         for(i = 0; i < LoopFunctions->FoodList.size(); i++) {
++			            if((GetPosition() - LoopFunctions->FoodList[i]).SquareLength() < FoodDistanceTolerance ) {
++		          // We found food! Calculate the nearby food density.
++	        	             isHoldingFood = true;
++		                     CPFA_state = SURVEYING;
++	        	             j = i + 1;
++                                     searchingTime+=SimulationTick()-startTime;
++                                     startTime = SimulationTick();
++				   //distribute a new food 
++			         argos::CVector2 placementPosition;
++			         placementPosition.Set(RNG->Uniform(ForageRangeX), RNG->Uniform(ForageRangeY));
++			          
++			         while(LoopFunctions->IsOutOfBounds(placementPosition, 1, 1)){
++			             placementPosition.Set(RNG->Uniform(ForageRangeX), RNG->Uniform(ForageRangeY));
++			         }
++			         newFoodList.push_back(placementPosition);
++					 newFoodColoringList.push_back(LoopFunctions->FoodColoringList[i]);
++                    LoopFunctions->increaseNumDistributedFoodByOne(); //the total number of cubes in the arena should be updated. qilu 11/15/2018
++					 //end
++                                     break;
++			             } else {
++                      //Return this unfound-food position to the list
++                            newFoodList.push_back(LoopFunctions->FoodList[i]);
++                            newFoodColoringList.push_back(LoopFunctions->FoodColoringList[i]);
++                         }
++                 }
++      //}
++      if(j>0){
++          for(; j < LoopFunctions->FoodList.size(); j++) {
++              newFoodList.push_back(LoopFunctions->FoodList[j]);
++              newFoodColoringList.push_back(LoopFunctions->FoodColoringList[j]);
++          }
++      }
++   
++      // We picked up food. Update the food list minus what we picked up.
++      if(IsHoldingFood()) {
++         //SetIsHeadingToNest(true);
++         //SetTarget(LoopFunctions->NestPosition);
++         LoopFunctions->FoodList = newFoodList;
+          LoopFunctions->FoodColoringList = newFoodColoringList; //qilu 09/12/2016
+-			SetLocalResourceDensity();
+-		} 
++         SetLocalResourceDensity();
++      }
+ 	}
+ 		
+ 	// This shouldn't be checked here ---
+@@ -597,9 +671,9 @@ void CPFA_controller::SetHoldingFood() {
+ 
+ 	// We are carrying food and haven't reached the nest, keep building up the
+ 	// pheromone trail attached to this found food item.
+-	if(IsHoldingFood() == true && SimulationTick() % LoopFunctions->DrawDensityRate == 0) {
+-			TrailToShare.push_back(GetPosition());
+-	}
++  /*if(IsHoldingFood() && SimulationTick() % LoopFunctions->DrawDensityRate == 0) {
++        TrailToShare.push_back(GetPosition());
++  }*/
+ }
+ 
+ /*****
+@@ -626,22 +700,22 @@ void CPFA_controller::SetLocalResourceDensity() {
+ 
+ 	/* Calculate resource density based on the global food list positions. */
+ 	for(size_t i = 0; i < LoopFunctions->FoodList.size(); i++) {
+-		distance = GetPosition() - LoopFunctions->FoodList[i];
++		   distance = GetPosition() - LoopFunctions->FoodList[i];
+ 
+-		if(distance.SquareLength() < LoopFunctions->SearchRadiusSquared*2) {
+-			ResourceDensity++;
+-			LoopFunctions->FoodColoringList[i] = argos::CColor::ORANGE;
+-			LoopFunctions->ResourceDensityDelay = SimulationTick() + SimulationTicksPerSecond() * 10;
+-		}
++		   if(distance.SquareLength() < LoopFunctions->SearchRadiusSquared*2) {
++			      ResourceDensity++;
++			      LoopFunctions->FoodColoringList[i] = argos::CColor::ORANGE;
++			      LoopFunctions->ResourceDensityDelay = SimulationTick() + SimulationTicksPerSecond() * 10;
++		   }
+ 	}
+-
++ 
+ 	/* Set the fidelity position to the robot's current position. */
+-	SiteFidelityPosition = GetPosition();
+-	isUsingSiteFidelity = true;
+-    updateFidelity = true;
++    SiteFidelityPosition = GetPosition();
++    isUsingSiteFidelity = true;
++    updateFidelity = true; 
+     TrailToShare.push_back(SiteFidelityPosition);
+     LoopFunctions->FidelityList[controllerID] = SiteFidelityPosition;
+-	/* Delay for 4 seconds (simulate iAnts scannning rotation). */
++    /* Delay for 4 seconds (simulate iAnts scannning rotation). */
+ 	//  Wait(4); // This function is broken. It causes the rover to move in the wrong direction after finishing its local resource density test 
+ 
+ 	//ofstream log_output_stream;
+@@ -659,10 +733,11 @@ void CPFA_controller::SetFidelityList(argos::CVector2 newFidelity) {
+ 
+ 	/* Remove this robot's old fidelity position from the fidelity list. */
+ 	/*for(size_t i = 0; i < LoopFunctions->FidelityList.size(); i++) {
+-		if((LoopFunctions->FidelityList[i] - SiteFidelityPosition).SquareLength() != 0.0) {
++  if((LoopFunctions->FidelityList[i] - SiteFidelityPosition).SquareLength() != 0.0) {
+ 			newFidelityList.push_back(LoopFunctions->FidelityList[i]);
+ 		}
+-	}*/
++	} */
++
+ 
+ 	/* Update the global fidelity list. */
+ 	//LoopFunctions->FidelityList = newFidelityList;
+@@ -670,9 +745,12 @@ void CPFA_controller::SetFidelityList(argos::CVector2 newFidelity) {
+         LoopFunctions->FidelityList[controllerID] = newFidelity;
+ 	/* Add the robot's new fidelity position to the global fidelity list. */
+ 	//LoopFunctions->FidelityList.push_back(newFidelity);
++ 
+ 
+ 	/* Update the local fidelity position for this robot. */
+ 	SiteFidelityPosition = newFidelity;
++ 
++  updateFidelity = true;
+ }
+ 
+ /*****
+@@ -682,15 +760,10 @@ void CPFA_controller::SetFidelityList() {
+ 	std::vector<argos::CVector2> newFidelityList;
+ 
+ 	/* Remove this robot's old fidelity position from the fidelity list. */
+-	LoopFunctions->FidelityList.erase(controllerID);
+-	/*for(size_t i = 0; i < LoopFunctions->FidelityList.size(); i++) {
+-		if((LoopFunctions->FidelityList[i] - SiteFidelityPosition).SquareLength() != 0.0) {
+-			newFidelityList.push_back(LoopFunctions->FidelityList[i]);
+-		}
+-	}*/
+-
+ 	/* Update the global fidelity list. */
+-	//LoopFunctions->FidelityList = newFidelityList;
++        LoopFunctions->FidelityList.erase(controllerID);
++ SiteFidelityPosition = CVector2(10000, 10000);
++ updateFidelity = true; 
+ }
+ 
+ /*****
+@@ -702,17 +775,15 @@ bool CPFA_controller::SetTargetPheromone() {
+ 	argos::Real maxStrength = 0.0, randomWeight = 0.0;
+ 	bool isPheromoneSet = false;
+ 
+- if(LoopFunctions->PheromoneList.size()==0) return isPheromoneSet; //The case of no pheromone.
++ if(LoopFunctions->PheromoneList.size()==0) return isPheromoneSet; //the case of no pheromone.
+ 	/* update the pheromone list and remove inactive pheromones */
+-	// LoopFunctions->UpdatePheromoneList();
+ 
+ 	/* default target = nest; in case we have 0 active pheromones */
+-	SetIsHeadingToNest(true);
+-	SetTarget(LoopFunctions->NestPosition);
+-
++	//SetIsHeadingToNest(true);
++	//SetTarget(LoopFunctions->NestPosition);
+ 	/* Calculate a maximum strength based on active pheromone weights. */
+ 	for(size_t i = 0; i < LoopFunctions->PheromoneList.size(); i++) {
+-		if(LoopFunctions->PheromoneList[i].IsActive() == true) {
++		if(LoopFunctions->PheromoneList[i].IsActive()) {
+ 			maxStrength += LoopFunctions->PheromoneList[i].GetWeight();
+ 		}
+ 	}
+@@ -722,18 +793,18 @@ bool CPFA_controller::SetTargetPheromone() {
+ 
+ 	/* Randomly select an active pheromone to follow. */
+ 	for(size_t i = 0; i < LoopFunctions->PheromoneList.size(); i++) {
+-		if(randomWeight < LoopFunctions->PheromoneList[i].GetWeight()) {
+-			/* We've chosen a pheromone! */
+-			SetIsHeadingToNest(false);
+-			SetTarget(LoopFunctions->PheromoneList[i].GetLocation());
+-			TrailToFollow = LoopFunctions->PheromoneList[i].GetTrail();
+-			isPheromoneSet = true;
+-			/* If we pick a pheromone, break out of this loop. */
+-			break;
+-		}
+-
+-		/* We didn't pick a pheromone! Remove its weight from randomWeight. */
+-		randomWeight -= LoopFunctions->PheromoneList[i].GetWeight();
++		   if(randomWeight < LoopFunctions->PheromoneList[i].GetWeight()) {
++			       /* We've chosen a pheromone! */
++			       SetIsHeadingToNest(false);
++          SetTarget(LoopFunctions->PheromoneList[i].GetLocation());
++          TrailToFollow = LoopFunctions->PheromoneList[i].GetTrail();
++          isPheromoneSet = true;
++          /* If we pick a pheromone, break out of this loop. */
++          break;
++     }
++
++     /* We didn't pick a pheromone! Remove its weight from randomWeight. */
++     randomWeight -= LoopFunctions->PheromoneList[i].GetWeight();
+ 	}
+ 
+ 	//ofstream log_output_stream;
+@@ -748,14 +819,16 @@ bool CPFA_controller::SetTargetPheromone() {
+ /*****
+  * Calculate and return the exponential decay of "value."
+  *****/
+-argos::Real CPFA_controller::GetExponentialDecay(argos::Real value, argos::Real time, argos::Real lambda) {
++argos::Real CPFA_controller::GetExponentialDecay(argos::Real w, argos::Real time, argos::Real lambda) {
+ 	/* convert time into units of haLoopFunctions-seconds from simulation frames */
+ 	//time = time / (LoopFunctions->TicksPerSecond / 2.0);
+ 
+ 	//LOG << "time: " << time << endl;
+ 	//LOG << "correlation: " << (value * exp(-lambda * time)) << endl << endl;
+ 
+-	return (value * std::exp(-lambda * time));
++	//return (value * std::exp(-lambda * time));
++    Real     twoPi       = (CRadians::TWO_PI).GetValue();
++    return w + (twoPi-w)* exp(-lambda * time);
+ }
+ 
+ /*****
+@@ -779,6 +852,25 @@ argos::Real CPFA_controller::GetBound(argos::Real value, argos::Real min, argos:
+ 	return value;
+ }
+ 
++size_t CPFA_controller::GetSearchingTime(){//qilu 10/22
++    return searchingTime;
++}
++size_t CPFA_controller::GetTravelingTime(){//qilu 10/22
++    return travelingTime;
++}
++
++string CPFA_controller::GetStatus(){//qilu 10/22
++    //DEPARTING, SEARCHING, RETURNING
++    if (CPFA_state == DEPARTING) return "DEPARTING";
++    else if (CPFA_state ==SEARCHING)return "SEARCHING";
++    else if (CPFA_state == RETURNING)return "RETURNING";
++    else if (CPFA_state == SURVEYING) return "SURVEYING";
++    //else if (MPFA_state == INACTIVE) return "INACTIVE";
++    else return "SHUTDOWN";
++    
++}
++
++
+ /*****
+  * Return the Poisson cumulative probability at a given k and lambda.
+  *****/
+diff --git a/source/CPFA/CPFA_controller.h b/source/CPFA/CPFA_controller.h
+index a25f734..6f3dc80 100644
+--- a/source/CPFA/CPFA_controller.h
++++ b/source/CPFA/CPFA_controller.h
+@@ -4,6 +4,8 @@
+ #include <source/Base/BaseController.h>
+ #include <source/Base/Pheromone.h>
+ #include <source/CPFA/CPFA_loop_functions.h>
++/* Definition of the LEDs actuator */
++#include <argos3/plugins/robots/generic/control_interface/ci_leds_actuator.h>
+ 
+ using namespace std;
+ using namespace argos;
+@@ -30,9 +32,16 @@ class CPFA_controller : public BaseController {
+ 		Real FoodDistanceTolerance;
+ 
+ 		void SetLoopFunctions(CPFA_loop_functions* lf);
++  
++  size_t     GetSearchingTime();//qilu 09/26/2016
++  size_t      GetTravelingTime();//qilu 09/26/2016
++  string      GetStatus();//qilu 09/26/2016
++  size_t      startTime;//qilu 09/26/2016
++        
+ 
+ 	private:
+-        string controllerID;
++  string 			controllerID;//qilu 07/26/2016
++
+ 		CPFA_loop_functions* LoopFunctions;
+ 		argos::CRandom::CRNG* RNG;
+ 
+@@ -43,7 +52,8 @@ class CPFA_controller : public BaseController {
+ 
+ 		/* robot position variables */
+ 		argos::CVector2 SiteFidelityPosition;
+-        bool	updateFidelity;
++  bool			 updateFidelity; //qilu 09/07/2016
++  
+ 		vector<CRay3> myTrail;
+ 		CColor        TrailColor;
+ 
+@@ -51,11 +61,15 @@ class CPFA_controller : public BaseController {
+ 		bool isHoldingFood;
+ 		bool isUsingSiteFidelity;
+ 		bool isGivingUpSearch;
+-
++  
+ 		size_t ResourceDensity;
+ 		size_t MaxTrailSize;
+-		size_t SearchTime;
+-
++		size_t SearchTime;//for informed search
++  
++  size_t           searchingTime; //qilu 09/26
++  size_t           travelingTime;//qilu 09/26
++        
++  
+ 		/* iAnt CPFA state variable */
+ 		enum CPFA_state {
+ 			DEPARTING = 0,
+@@ -84,7 +98,7 @@ class CPFA_controller : public BaseController {
+ 		argos::Real GetPoissonCDF(argos::Real k, argos::Real lambda);
+ 
+ 		void UpdateTargetRayList();
+-
++  
+ 		CVector2 previous_position;
+ 
+ 		string results_path;
+@@ -92,6 +106,8 @@ class CPFA_controller : public BaseController {
+ 		bool isUsingPheromone;
+ 
+ 		unsigned int survey_count;
++		/* Pointer to the LEDs actuator */
++        CCI_LEDsActuator* m_pcLEDs;
+ };
+ 
+-#endif /* CPFA_CONTROLLER_H */
+\ No newline at end of file
++#endif /* CPFA_CONTROLLER_H */
+diff --git a/source/CPFA/CPFA_loop_functions.cpp b/source/CPFA/CPFA_loop_functions.cpp
+index 2be6407..7109c28 100644
+--- a/source/CPFA/CPFA_loop_functions.cpp
++++ b/source/CPFA/CPFA_loop_functions.cpp
+@@ -1,9 +1,13 @@
+ #include "CPFA_loop_functions.h"
+-#include <argos3/core/simulator/physics_engine/physics_engine.h>
+ 
+ CPFA_loop_functions::CPFA_loop_functions() :
+ 	RNG(argos::CRandom::CreateRNG("argos")),
+-	MaxSimTime(0),
++        SimTime(0),
++	//MaxSimTime(3600 * GetSimulator().GetPhysicsEngine("dyn2d").GetInverseSimulationClockTick()),
++    MaxSimTime(0),//qilu 02/05/2021
++        CollisionTime(0), 
++        lastNumCollectedFood(0),
++        currNumCollectedFood(0),
+ 	ResourceDensityDelay(0),
+ 	RandomSeed(GetSimulator().GetRandomSeed()),
+ 	SimCounter(0),
+@@ -16,9 +20,10 @@ CPFA_loop_functions::CPFA_loop_functions() :
+ 	DrawTargetRays(1),
+ 	FoodDistribution(2),
+ 	FoodItemCount(256),
++	PowerlawFoodUnitCount(256),
+ 	NumberOfClusters(4),
+ 	ClusterWidthX(8),
+-	ClusterLengthY(8),
++	ClusterWidthY(8),
+ 	PowerRank(4),
+ 	ProbabilityOfSwitchingToSearching(0.0),
+ 	ProbabilityOfReturningToNest(0.0),
+@@ -29,7 +34,7 @@ CPFA_loop_functions::CPFA_loop_functions() :
+ 	RateOfPheromoneDecay(0.0),
+ 	FoodRadius(0.05),
+ 	FoodRadiusSquared(0.0025),
+-	NestRadius(0.25),
++	NestRadius(0.12),
+ 	NestRadiusSquared(0.0625),
+ 	NestElevation(0.01),
+ 	// We are looking at a 4 by 4 square (3 targets + 2*1/2 target gaps)
+@@ -40,6 +45,7 @@ CPFA_loop_functions::CPFA_loop_functions() :
+ {}
+ 
+ void CPFA_loop_functions::Init(argos::TConfigurationNode &node) {	
++ 
+ 	argos::CDegrees USV_InDegrees;
+ 	argos::TConfigurationNode CPFA_node = argos::GetNode(node, "CPFA");
+ 
+@@ -54,10 +60,10 @@ void CPFA_loop_functions::Init(argos::TConfigurationNode &node) {
+ 
+ 	UninformedSearchVariation = ToRadians(USV_InDegrees);
+ 	argos::TConfigurationNode settings_node = argos::GetNode(node, "settings");
+-
++	
+ 	argos::GetNodeAttribute(settings_node, "MaxSimTimeInSeconds", MaxSimTime);
+ 
+-	MaxSimTime *= static_cast<size_t>(argos::CPhysicsEngine::GetInverseSimulationClockTick());
++	MaxSimTime *= GetSimulator().GetPhysicsEngine("dyn2d").GetInverseSimulationClockTick();//qilu 02/05/2021 dyn2d error
+ 
+ 	argos::GetNodeAttribute(settings_node, "MaxSimCounter", MaxSimCounter);
+ 	argos::GetNodeAttribute(settings_node, "VariableFoodPlacement", VariableFoodPlacement);
+@@ -67,22 +73,25 @@ void CPFA_loop_functions::Init(argos::TConfigurationNode &node) {
+ 	argos::GetNodeAttribute(settings_node, "DrawTargetRays", DrawTargetRays);
+ 	argos::GetNodeAttribute(settings_node, "FoodDistribution", FoodDistribution);
+ 	argos::GetNodeAttribute(settings_node, "FoodItemCount", FoodItemCount);
++	argos::GetNodeAttribute(settings_node, "PowerlawFoodUnitCount", PowerlawFoodUnitCount);
+ 	argos::GetNodeAttribute(settings_node, "NumberOfClusters", NumberOfClusters);
+ 	argos::GetNodeAttribute(settings_node, "ClusterWidthX", ClusterWidthX);
+-	argos::GetNodeAttribute(settings_node, "ClusterLengthY", ClusterLengthY);
++	argos::GetNodeAttribute(settings_node, "ClusterWidthY", ClusterWidthY);
+ 	argos::GetNodeAttribute(settings_node, "FoodRadius", FoodRadius);
+-	argos::GetNodeAttribute(settings_node, "NestRadius", NestRadius);
++    argos::GetNodeAttribute(settings_node, "NestRadius", NestRadius);
+ 	argos::GetNodeAttribute(settings_node, "NestElevation", NestElevation);
+-
+-	FoodRadiusSquared = FoodRadius * FoodRadius;
+-	NestRadiusSquared = NestRadius * NestRadius;
++    argos::GetNodeAttribute(settings_node, "NestPosition", NestPosition);
++    FoodRadiusSquared = FoodRadius*FoodRadius;
+ 
+     //Number of distributed foods
+     if (FoodDistribution == 1){
+-        NumDistributedFood = ClusterWidthX*ClusterLengthY*NumberOfClusters;
++        NumDistributedFood = ClusterWidthX*ClusterWidthY*NumberOfClusters;
++    }
++    else{
++        NumDistributedFood = FoodItemCount;  
+     }
+-    else
+-    NumDistributedFood = FoodItemCount;  
++    
++
+ 	// calculate the forage range and compensate for the robot's radius of 0.085m
+ 	argos::CVector3 ArenaSize = GetSpace().GetArenaSize();
+ 	argos::Real rangeX = (ArenaSize.GetX() / 2.0) - 0.085;
+@@ -90,68 +99,97 @@ void CPFA_loop_functions::Init(argos::TConfigurationNode &node) {
+ 	ForageRangeX.Set(-rangeX, rangeX);
+ 	ForageRangeY.Set(-rangeY, rangeY);
+ 
+-	// Send a pointer to this loop functions object to each controller.
+-	argos::CSpace::TMapPerType& footbots = GetSpace().GetEntitiesByType("foot-bot");
+-	argos::CSpace::TMapPerType::iterator it;
+-
++        ArenaWidth = ArenaSize[0];
++        
++        if(abs(NestPosition.GetX()) < -1) //quad arena
++        {
++            NestRadius *= sqrt(1 + log(ArenaWidth)/log(2));
++        }
++        else
++        {
++            NestRadius *= sqrt(log(ArenaWidth)/log(2));
++        }
++        argos::LOG<<"NestRadius="<<NestRadius<<endl;
++	   // Send a pointer to this loop functions object to each controller.
++	   argos::CSpace::TMapPerType& footbots = GetSpace().GetEntitiesByType("foot-bot");
++	   argos::CSpace::TMapPerType::iterator it;
++    
+     Num_robots = footbots.size();
+-	for(it = footbots.begin(); it != footbots.end(); it++) {
+-		argos::CFootBotEntity& footBot = *argos::any_cast<argos::CFootBotEntity*>(it->second);
+-		BaseController& c = dynamic_cast<BaseController&>(footBot.GetControllableEntity().GetController());
+-		CPFA_controller& c2 = dynamic_cast<CPFA_controller&>(c);
+-
+-		c2.SetLoopFunctions(this);
+-	}
+-
+-	SetFoodDistribution();
+-    ForageList.clear(); 
++    argos::LOG<<"Number of robots="<<Num_robots<<endl;
++	   for(it = footbots.begin(); it != footbots.end(); it++) {
++   	   	argos::CFootBotEntity& footBot = *argos::any_cast<argos::CFootBotEntity*>(it->second);
++		      BaseController& c = dynamic_cast<BaseController&>(footBot.GetControllableEntity().GetController());
++		      CPFA_controller& c2 = dynamic_cast<CPFA_controller&>(c);
++        c2.SetLoopFunctions(this);
++	    }
++     
++     
++   NestRadiusSquared = NestRadius*NestRadius;
++	
++    SetFoodDistribution();
++  
++ ForageList.clear(); 
++ last_time_in_minutes=0;
++ 
+ }
+ 
+-void CPFA_loop_functions::Reset() {
+-	if(VariableFoodPlacement == 0) {
+-		RNG->Reset();
+-	}
+-
+-	GetSpace().Reset();
+-	GetSpace().GetFloorEntity().Reset();
+-	MaxSimCounter = SimCounter;
+-	SimCounter = 0;
+-  score = 0.0;
+ 
+-	FoodList.clear();
+-	FoodColoringList.clear();
++void CPFA_loop_functions::Reset() {
++	   if(VariableFoodPlacement == 0) {
++		      RNG->Reset();
++	   }
++
++    GetSpace().Reset();
++    GetSpace().GetFloorEntity().Reset();
++    MaxSimCounter = SimCounter;
++    SimCounter = 0;
++    score = 0;
++   
++    FoodList.clear();
++    CollectedFoodList.clear();
++    FoodColoringList.clear();
+ 	PheromoneList.clear();
+ 	FidelityList.clear();
+-	TargetRayList.clear();
+-
+-	SetFoodDistribution();
+-	argos::CSpace::TMapPerType& footbots = GetSpace().GetEntitiesByType("foot-bot");
+-	argos::CSpace::TMapPerType::iterator it;
+-
+-	for(it = footbots.begin(); it != footbots.end(); it++) {
+-		argos::CFootBotEntity& footBot = *argos::any_cast<argos::CFootBotEntity*>(it->second);
+-		BaseController& c = dynamic_cast<BaseController&>(footBot.GetControllableEntity().GetController());
+-		CPFA_controller& c2 = dynamic_cast<CPFA_controller&>(c);
+-
+-		MoveEntity(footBot.GetEmbodiedEntity(), c2.GetStartPosition(), argos::CQuaternion(), false);
++    TargetRayList.clear();
++    
++    SetFoodDistribution();
++    
++    argos::CSpace::TMapPerType& footbots = GetSpace().GetEntitiesByType("foot-bot");
++    argos::CSpace::TMapPerType::iterator it;
++   
++    for(it = footbots.begin(); it != footbots.end(); it++) {
++        argos::CFootBotEntity& footBot = *argos::any_cast<argos::CFootBotEntity*>(it->second);
++        BaseController& c = dynamic_cast<BaseController&>(footBot.GetControllableEntity().GetController());
++        CPFA_controller& c2 = dynamic_cast<CPFA_controller&>(c);
++        MoveEntity(footBot.GetEmbodiedEntity(), c2.GetStartPosition(), argos::CQuaternion(), false);
+     c2.Reset();
+-	}
++    }
+ }
+ 
+ void CPFA_loop_functions::PreStep() {
+-	UpdatePheromoneList();
++    SimTime++;
++    curr_time_in_minutes = getSimTimeInSeconds()/60.0;
++    if(curr_time_in_minutes - last_time_in_minutes==1){
++		      
++        ForageList.push_back(currNumCollectedFood - lastNumCollectedFood);
++        lastNumCollectedFood = currNumCollectedFood;
++        last_time_in_minutes++;
++    }
+ 
+-	if(GetSpace().GetSimulationClock() > ResourceDensityDelay) {
+-		for(size_t i = 0; i < FoodColoringList.size(); i++) {
+-			FoodColoringList[i] = argos::CColor::BLACK;
+-		}
+-	}
+ 
+-	if(FoodList.size() == 0) {
+-		FidelityList.clear();
+-		TargetRayList.clear();
+-		PheromoneList.clear();
+-	}
++	   UpdatePheromoneList();
++
++	   if(GetSpace().GetSimulationClock() > ResourceDensityDelay) {
++        for(size_t i = 0; i < FoodColoringList.size(); i++) {
++            FoodColoringList[i] = argos::CColor::BLACK;
++        }
++	   }
++ 
++    if(FoodList.size() == 0) {
++	FidelityList.clear();
++	PheromoneList.clear();
++        TargetRayList.clear();
++    }
+ }
+ 
+ void CPFA_loop_functions::PostStep() {
+@@ -164,11 +202,17 @@ bool CPFA_loop_functions::IsExperimentFinished() {
+ 	if(FoodList.size() == 0 || GetSpace().GetSimulationClock() >= MaxSimTime) {
+ 		isFinished = true;
+ 	}
+-
++    //set to collected 88% food and then stop
++    if(score >= NumDistributedFood){
++		isFinished = true;
++		}
++         
++         
++    
+ 	if(isFinished == true && MaxSimCounter > 1) {
+ 		size_t newSimCounter = SimCounter + 1;
+ 		size_t newMaxSimCounter = MaxSimCounter - 1;
+-
++        argos::LOG<< "time out..."<<endl; 
+ 		PostExperiment();
+ 		Reset();
+ 
+@@ -181,44 +225,115 @@ bool CPFA_loop_functions::IsExperimentFinished() {
+ }
+ 
+ void CPFA_loop_functions::PostExperiment() {
+-	if (PrintFinalScore == 1) {
+-		const argos::Real t = getSimTimeInSeconds();
+-		printf("%f, %f\n", t, score);
+-		printf("CPFA_RESULT sim_time=%f resources_collected=%f\n", t, score);
+-		fflush(stdout);
+-	}
++	  
++     printf("%f, %f, %lu\n", score, getSimTimeInSeconds(), RandomSeed);
++     /* harness hook (compat patch): tagged line parsed by cpfa-experiments/run_experiments.py */
++     printf("CPFA_RESULT sim_time=%f resources_collected=%f\n", (double)getSimTimeInSeconds(), (double)score);
++     fflush(stdout);
++       
++                  
++    if (PrintFinalScore == 1) {
++        string type="";
++        if (FoodDistribution == 0) type = "random";
++        else if (FoodDistribution == 1) type = "cluster";
++        else type = "powerlaw";
++            
++        ostringstream num_tag;
++        num_tag << FoodItemCount; 
++              
++        ostringstream num_robots;
++        num_robots <<  Num_robots;
++   
++        ostringstream arena_width;
++        arena_width << ArenaWidth;
++        
++        ostringstream quardArena;
++        if(abs(NestPosition.GetX())>=1){ //the central nest is not in the center, this is a quard arena
++             quardArena << 1;
++         }
++         else{
++             quardArena << 0;
++        }
++        
++        string header = "./results/"+ type+"_CPFA_r"+num_robots.str()+"_tag"+num_tag.str()+"_"+arena_width.str()+"by"+arena_width.str()+"_quard_arena_" + quardArena.str() +"_";
++       
++        //unsigned int ticks_per_second = GetSimulator().GetPhysicsEngine("Default").GetInverseSimulationClockTick();
++        unsigned int ticks_per_second = GetSimulator().GetPhysicsEngine("dyn2d").GetInverseSimulationClockTick();//qilu 02/06/2021
++       
++        /* Real total_travel_time=0;
++        Real total_search_time=0;
++        ofstream travelSearchTimeDataOutput((header+"TravelSearchTimeData.txt").c_str(), ios::app);
++        */
++        
++        
++        argos::CSpace::TMapPerType& footbots = GetSpace().GetEntitiesByType("foot-bot");
++         
++        for(argos::CSpace::TMapPerType::iterator it = footbots.begin(); it != footbots.end(); it++) {
++            argos::CFootBotEntity& footBot = *argos::any_cast<argos::CFootBotEntity*>(it->second);
++            BaseController& c = dynamic_cast<BaseController&>(footBot.GetControllableEntity().GetController());
++            CPFA_controller& c2 = dynamic_cast<CPFA_controller&>(c);
++            CollisionTime += c2.GetCollisionTime();
++            
++            /*if(c2.GetStatus() == "SEARCHING"){
++                total_search_time += SimTime-c2.GetTravelingTime();
++                total_travel_time += c2.GetTravelingTime();
++	    }
++            else {
++		total_search_time += c2.GetSearchingTime();
++		total_travel_time += SimTime-c2.GetSearchingTime();
++            } */        
++        }
++        //travelSearchTimeDataOutput<< total_travel_time/ticks_per_second<<", "<<total_search_time/ticks_per_second<<endl;
++        //travelSearchTimeDataOutput.close();   
++             
++        ofstream dataOutput( (header+ "iAntTagData.txt").c_str(), ios::app);
++        // output to file
++        if(dataOutput.tellp() == 0) {
++            dataOutput << "tags_collected, collisions_in_seconds, time_in_minutes, random_seed\n";//qilu 08/18
++        }
++    
++        //dataOutput <<data.CollisionTime/16.0<<", "<< time_in_minutes << ", " << data.RandomSeed << endl;
++        //dataOutput << Score() << ", "<<(CollisionTime-16*Score())/(2*ticks_per_second)<< ", "<< curr_time_in_minutes <<", "<<RandomSeed<<endl;
++        dataOutput << Score() << ", "<<CollisionTime/(2*ticks_per_second)<< ", "<< curr_time_in_minutes <<", "<<RandomSeed<<endl;
++        dataOutput.close();
++    
++        ofstream forageDataOutput((header+"ForageData.txt").c_str(), ios::app);
++        if(ForageList.size()!=0) forageDataOutput<<"Forage: "<< ForageList[0];
++        for(size_t i=1; i< ForageList.size(); i++) forageDataOutput<<", "<<ForageList[i];
++        forageDataOutput<<"\n";
++        forageDataOutput.close();
++        
++      }  
++
+ }
+ 
++
+ argos::CColor CPFA_loop_functions::GetFloorColor(const argos::CVector2 &c_pos_on_floor) {
+ 	return argos::CColor::WHITE;
+ }
+ 
+ void CPFA_loop_functions::UpdatePheromoneList() {
+ 	// Return if this is not a tick that lands on a 0.5 second interval
+-	const int ticks_per_second = static_cast<int>(argos::CPhysicsEngine::GetInverseSimulationClockTick());
+-	if ((int)(GetSpace().GetSimulationClock()) % (ticks_per_second / 2) != 0) return;
++	if ((int)(GetSpace().GetSimulationClock()) % ((int)(GetSimulator().GetPhysicsEngine("dyn2d").GetInverseSimulationClockTick()) / 2) != 0) return;
+ 	
+ 	std::vector<Pheromone> new_p_list; 
+ 
+-	argos::Real t = GetSpace().GetSimulationClock() / argos::CPhysicsEngine::GetInverseSimulationClockTick();
++	argos::Real t = GetSpace().GetSimulationClock() / GetSimulator().GetPhysicsEngine("dyn2d").GetInverseSimulationClockTick();
+ 
+ 	//ofstream log_output_stream;
+ 	//log_output_stream.open("time.txt", ios::app);
+ 	//log_output_stream << t << ", " << GetSpace().GetSimulationClock() << ", " << GetSimulator().GetPhysicsEngine("default").GetInverseSimulationClockTick() << endl;
+ 	//log_output_stream.close();
+-
+-	for(size_t i = 0; i < PheromoneList.size(); i++) {
++	    for(size_t i = 0; i < PheromoneList.size(); i++) {
+ 
+ 		PheromoneList[i].Update(t);
+-
+-		if(PheromoneList[i].IsActive() == true) {
++		if(PheromoneList[i].IsActive()) {
+ 			new_p_list.push_back(PheromoneList[i]);
+ 		}
+-	}
+-
+-	PheromoneList = new_p_list;
++      }
++     	PheromoneList = new_p_list;
++	new_p_list.clear();
+ }
+-
+ void CPFA_loop_functions::SetFoodDistribution() {
+ 	switch(FoodDistribution) {
+ 		case 0:
+@@ -237,7 +352,7 @@ void CPFA_loop_functions::SetFoodDistribution() {
+ 
+ void CPFA_loop_functions::RandomFoodDistribution() {
+ 	FoodList.clear();
+-
++        FoodColoringList.clear();
+ 	argos::CVector2 placementPosition;
+ 
+ 	for(size_t i = 0; i < FoodItemCount; i++) {
+@@ -252,10 +367,11 @@ void CPFA_loop_functions::RandomFoodDistribution() {
+ 	}
+ }
+ 
++ 
+ void CPFA_loop_functions::ClusterFoodDistribution() {
+         FoodList.clear();
+ 	argos::Real     foodOffset  = 3.0 * FoodRadius;
+-	size_t          foodToPlace = NumberOfClusters * ClusterWidthX * ClusterLengthY;
++	size_t          foodToPlace = NumberOfClusters * ClusterWidthX * ClusterWidthY;
+ 	size_t          foodPlaced = 0;
+ 	argos::CVector2 placementPosition;
+ 
+@@ -264,11 +380,11 @@ void CPFA_loop_functions::ClusterFoodDistribution() {
+ 	for(size_t i = 0; i < NumberOfClusters; i++) {
+ 		placementPosition.Set(RNG->Uniform(ForageRangeX), RNG->Uniform(ForageRangeY));
+ 
+-		while(IsOutOfBounds(placementPosition, ClusterLengthY, ClusterWidthX)) {
++		while(IsOutOfBounds(placementPosition, ClusterWidthY, ClusterWidthX)) {
+ 			placementPosition.Set(RNG->Uniform(ForageRangeX), RNG->Uniform(ForageRangeY));
+ 		}
+ 
+-		for(size_t j = 0; j < ClusterLengthY; j++) {
++		for(size_t j = 0; j < ClusterWidthY; j++) {
+ 			for(size_t k = 0; k < ClusterWidthX; k++) {
+ 				foodPlaced++;
+ 				/*
+@@ -295,8 +411,10 @@ void CPFA_loop_functions::ClusterFoodDistribution() {
+ 	}
+ }
+ 
++
+ void CPFA_loop_functions::PowerLawFoodDistribution() {
+  FoodList.clear();
++    FoodColoringList.clear();
+ 	argos::Real foodOffset     = 3.0 * FoodRadius;
+ 	size_t      foodPlaced     = 0;
+ 	size_t      powerLawLength = 1;
+@@ -353,10 +471,10 @@ void CPFA_loop_functions::PowerLawFoodDistribution() {
+ 		powerLawLength /= 2;
+ 		clusterSides.push_back(powerLawLength);
+ 	}
+-
+     /*Wayne: Modified to break from loops if food count reached.
+      Provides support for unequal clusters and odd food numbers.
+      Necessary for DustUp and Jumble Distribution changes. */
++    
+ 	for(size_t h = 0; h < powerLawClusters.size(); h++) {
+ 		for(size_t i = 0; i < powerLawClusters[h]; i++) {
+ 			placementPosition.Set(RNG->Uniform(ForageRangeX), RNG->Uniform(ForageRangeY));
+@@ -386,12 +504,11 @@ void CPFA_loop_functions::PowerLawFoodDistribution() {
+                 if (foodPlaced == singleClusterCount + h * otherClusterCount) break;
+ 			}
+             if (foodPlaced == singleClusterCount + h * otherClusterCount) break;
++			}
+ 		}
+-	}
+-
+ 	FoodItemCount = foodPlaced;
+ }
+-
++ 
+ bool CPFA_loop_functions::IsOutOfBounds(argos::CVector2 p, size_t length, size_t width) {
+ 	argos::CVector2 placementPosition = p;
+ 
+@@ -427,11 +544,12 @@ bool CPFA_loop_functions::IsOutOfBounds(argos::CVector2 p, size_t length, size_t
+ 	return false;
+ }
+ 
++  
+ bool CPFA_loop_functions::IsCollidingWithNest(argos::CVector2 p) {
+ 	argos::Real nestRadiusPlusBuffer = NestRadius + FoodRadius;
+ 	argos::Real NRPB_squared = nestRadiusPlusBuffer * nestRadiusPlusBuffer;
+ 
+-	return ((p - NestPosition).SquareLength() < NRPB_squared);
++      return ( (p - NestPosition).SquareLength() < NRPB_squared) ;
+ }
+ 
+ bool CPFA_loop_functions::IsCollidingWithFood(argos::CVector2 p) {
+@@ -479,9 +597,9 @@ double CPFA_loop_functions::getRateOfPheromoneDecay() {
+ }
+ 
+ argos::Real CPFA_loop_functions::getSimTimeInSeconds() {
+-	const argos::Real ticks_per_second = argos::CPhysicsEngine::GetInverseSimulationClockTick();
+-	const argos::Real sim_time = static_cast<argos::Real>(GetSpace().GetSimulationClock());
+-	return sim_time / ticks_per_second;
++	int ticks_per_second = GetSimulator().GetPhysicsEngine("dyn2d").GetInverseSimulationClockTick(); //qilu 02/06/2021
++	float sim_time = GetSpace().GetSimulationClock();
++	return sim_time/ticks_per_second;
+ }
+ 
+ void CPFA_loop_functions::SetTrial(unsigned int v) {
+@@ -489,7 +607,8 @@ void CPFA_loop_functions::SetTrial(unsigned int v) {
+ 
+ void CPFA_loop_functions::setScore(double s) {
+ 	score = s;
+-	if (score >= FoodItemCount) {
++    
++	if (score >= NumDistributedFood) {
+ 		PostExperiment();
+ 	}
+ }
+@@ -498,6 +617,10 @@ double CPFA_loop_functions::Score() {
+ 	return score;
+ }
+ 
++void CPFA_loop_functions::increaseNumDistributedFoodByOne(){
++    NumDistributedFood++;
++}
++
+ void CPFA_loop_functions::ConfigureFromGenome(Real* g)
+ {
+ 	// Assign genome generated by the GA to the appropriate internal variables.
+diff --git a/source/CPFA/CPFA_loop_functions.h b/source/CPFA/CPFA_loop_functions.h
+index fa2eb3d..acf1329 100644
+--- a/source/CPFA/CPFA_loop_functions.h
++++ b/source/CPFA/CPFA_loop_functions.h
+@@ -5,9 +5,7 @@
+ #include <argos3/plugins/robots/foot-bot/simulator/footbot_entity.h>
+ #include <argos3/core/simulator/entity/floor_entity.h>
+ #include <source/CPFA/CPFA_controller.h>
+-#include <map>
+-#include <string>
+-#include <vector>
++#include <argos3/plugins/simulator/entities/cylinder_entity.h>
+ 
+ using namespace argos;
+ using namespace std;
+@@ -59,6 +57,7 @@ class CPFA_loop_functions : public argos::CLoopFunctions
+ 		std::vector<argos::CColor>   TargetRayColorList;
+ 
+ 		unsigned int getNumberOfRobots();
++        void increaseNumDistributedFoodByOne();
+ 		double getProbabilityOfSwitchingToSearching();
+ 		double getProbabilityOfReturningToNest();
+ 		double getUninformedSearchVariation();
+@@ -72,7 +71,7 @@ class CPFA_loop_functions : public argos::CLoopFunctions
+ 		void setScore(double s);
+ 
+ 		argos::CRandom::CRNG* RNG;
+-        size_t NumDistributedFood; 
++                size_t NumDistributedFood;
+ 		size_t MaxSimTime;
+ 		size_t ResourceDensityDelay;
+ 		size_t RandomSeed;
+@@ -86,11 +85,16 @@ class CPFA_loop_functions : public argos::CLoopFunctions
+ 		size_t DrawTargetRays;
+ 		size_t FoodDistribution;
+ 		size_t FoodItemCount;
++		size_t PowerlawFoodUnitCount;
+ 		size_t NumberOfClusters;
+ 		size_t ClusterWidthX;
+-		size_t ClusterLengthY;
++		size_t ClusterWidthY;
+ 		size_t PowerRank;
+-
++                size_t ArenaWidth;
++                size_t SimTime; 
++                Real curr_time_in_minutes; 
++                Real last_time_in_minutes; 
++  
+ 		/* CPFA variables */
+ 		argos::Real ProbabilityOfSwitchingToSearching;
+ 		argos::Real ProbabilityOfReturningToNest;
+@@ -111,24 +115,29 @@ class CPFA_loop_functions : public argos::CLoopFunctions
+ 		/* list variables for food & pheromones */
+ 		std::vector<argos::CVector2> FoodList;
+ 		std::vector<argos::CColor>   FoodColoringList;
+-        map<string, argos::CVector2> FidelityList; 
+-		std::vector<Pheromone>   PheromoneList;
++		vector<argos::CVector2> CollectedFoodList;
++                map<string, argos::CVector2> FidelityList; 
++		std::vector<Pheromone>   PheromoneList; 
+ 		std::vector<argos::CRay3>    TargetRayList;
+ 		argos::CRange<argos::Real>   ForageRangeX;
+ 		argos::CRange<argos::Real>   ForageRangeY;
+-
+-        size_t currNumCollectedFood;
+-        size_t Num_robots;
+-        vector<size_t>			ForageList;
++  
++                Real   CollisionTime;
++                size_t currCollisionTime; 
++                size_t lastCollisionTime; 
++                size_t lastNumCollectedFood;
++                size_t currNumCollectedFood;
++                size_t Num_robots;
++      
++                vector<size_t>		ForageList;
+ 		argos::CVector2 NestPosition;
+-
+ 	private:
+ 
+ 		/* private helper functions */
+ 		void RandomFoodDistribution();
+ 		void ClusterFoodDistribution();
+ 		void PowerLawFoodDistribution();
+-		bool IsOutOfBounds(argos::CVector2 p, size_t length, size_t width);
++                bool IsOutOfBounds(argos::CVector2 p, size_t length, size_t width);
+ 		bool IsCollidingWithNest(argos::CVector2 p);
+ 		bool IsCollidingWithFood(argos::CVector2 p);
+ 		double score;
+diff --git a/source/CPFA/CPFA_qt_user_functions.cpp b/source/CPFA/CPFA_qt_user_functions.cpp
+old mode 100755
+new mode 100644
+index d4fd3e5..75c469c
+--- a/source/CPFA/CPFA_qt_user_functions.cpp
++++ b/source/CPFA/CPFA_qt_user_functions.cpp
+@@ -14,7 +14,7 @@ CPFA_qt_user_functions::CPFA_qt_user_functions() :
+ void CPFA_qt_user_functions::DrawOnRobot(CFootBotEntity& entity) {
+ 	CPFA_controller& c = dynamic_cast<CPFA_controller&>(entity.GetControllableEntity().GetController());
+ 
+-	if(c.IsHoldingFood() == true) {
++	if(c.IsHoldingFood()) {
+ 		DrawCylinder(CVector3(0.0, 0.0, 0.3), CQuaternion(), loopFunctions.FoodRadius, 0.025, CColor::BLACK);
+ 	}
+ 
+@@ -37,6 +37,8 @@ void CPFA_qt_user_functions::DrawOnRobot(CFootBotEntity& entity) {
+ 		//GetOpenGLWidget().renderText(0.0, 0.0, 0.5,             // position
+ 		//			     entity.GetId().c_str()); // text
+ 		
++			DrawText(CVector3(0.0, 0.0, 0.3),   // position
++            entity.GetId().c_str()); // text
+ 		/* Restore face culling */
+ 		glEnable(GL_CULL_FACE);
+ 		/* Restore lighting */
+@@ -60,7 +62,7 @@ void CPFA_qt_user_functions::DrawOnArena(CFloorEntity& entity) {
+ void CPFA_qt_user_functions::DrawNest() {
+ 	/* 2d cartesian coordinates of the nest */
+ 	Real x_coordinate = loopFunctions.NestPosition.GetX();
+-	Real y_coordinate = loopFunctions.NestPosition.GetX();
++	Real y_coordinate = loopFunctions.NestPosition.GetY();
+ 
+ 	/* required: leaving this 0.0 will draw the nest inside of the floor */
+ 	Real elevation = loopFunctions.NestElevation;
+@@ -69,7 +71,8 @@ void CPFA_qt_user_functions::DrawNest() {
+ 	CVector3 nest_3d(x_coordinate, y_coordinate, elevation);
+ 
+ 	/* Draw the nest on the arena. */
+-	DrawCircle(nest_3d, CQuaternion(), loopFunctions.NestRadius, CColor::GRAY50);
++	//DrawCircle(nest_3d, CQuaternion(), loopFunctions.NestRadius, CColor::RED);
++    DrawCylinder(nest_3d, CQuaternion(), loopFunctions.NestRadius, 0.008, CColor::GREEN);
+ }
+ 
+ void CPFA_qt_user_functions::DrawFood() {
+@@ -79,18 +82,26 @@ void CPFA_qt_user_functions::DrawFood() {
+ 	for(size_t i = 0; i < loopFunctions.FoodList.size(); i++) {
+ 		x = loopFunctions.FoodList[i].GetX();
+ 		y = loopFunctions.FoodList[i].GetY();
+-		DrawCylinder(CVector3(x, y, 0.0), CQuaternion(), loopFunctions.FoodRadius, 0.025, loopFunctions.FoodColoringList[i]);
++		DrawCylinder(CVector3(x, y, 0.002), CQuaternion(), loopFunctions.FoodRadius, 0.025, loopFunctions.FoodColoringList[i]);
+ 	}
++ 
++	 //draw food in nests
++	 for (size_t i=0; i< loopFunctions.CollectedFoodList.size(); i++)
++	 { 
++	        x = loopFunctions.CollectedFoodList[i].GetX();
++	        y = loopFunctions.CollectedFoodList[i].GetY();
++	        DrawCylinder(CVector3(x, y, 0.002), CQuaternion(), loopFunctions.FoodRadius, 0.025, CColor::BLACK);
++	  } 
+ }
+ 
+ void CPFA_qt_user_functions::DrawFidelity() {
+ 
+-	Real x, y;
++	   Real x, y;
+         for(map<string, CVector2>::iterator it= loopFunctions.FidelityList.begin(); it!=loopFunctions.FidelityList.end(); ++it) {
+             x = it->second.GetX();
+             y = it->second.GetY();
+-		DrawCylinder(CVector3(x, y, 0.0), CQuaternion(), loopFunctions.FoodRadius, 0.025, CColor::CYAN);
+-	}
++            DrawCylinder(CVector3(x, y, 0.0), CQuaternion(), loopFunctions.FoodRadius, 0.025, CColor::YELLOW);
++        }
+ }
+ 
+ void CPFA_qt_user_functions::DrawPheromones() {
+@@ -99,44 +110,47 @@ void CPFA_qt_user_functions::DrawPheromones() {
+ 	vector<CVector2> trail;
+ 	CColor trailColor = CColor::GREEN, pColor = CColor::GREEN;
+ 
+-	for(size_t i = 0; i < loopFunctions.PheromoneList.size(); i++) {
+-		x = loopFunctions.PheromoneList[i].GetLocation().GetX();
+-		y = loopFunctions.PheromoneList[i].GetLocation().GetY();
+-
+-		if(loopFunctions.DrawTrails == 1) {
+-			trail  = loopFunctions.PheromoneList[i].GetTrail();
+-			weight = loopFunctions.PheromoneList[i].GetWeight();
+-
+-			if(weight > 0.25 && weight <= 1.0)        // [ 100.0% , 25.0% )
+-				pColor = trailColor = CColor::GREEN;
+-			else if(weight > 0.05 && weight <= 0.25)  // [  25.0% ,  5.0% )
+-				pColor = trailColor = CColor::YELLOW;
+-			else                                      // [   5.0% ,  0.0% ]
+-				pColor = trailColor = CColor::RED;
+-
+-			CRay3 ray;
+-			size_t j = 0;
+-
+-			for(j = 1; j < trail.size(); j++) {
+-				ray = CRay3(CVector3(trail[j - 1].GetX(), trail[j - 1].GetY(), 0.01),
+-							CVector3(trail[j].GetX(), trail[j].GetY(), 0.01));
+-				DrawRay(ray, trailColor, 1.0);
+-			}
+-
+-			DrawCylinder(CVector3(x, y, 0.0), CQuaternion(), loopFunctions.FoodRadius, 0.025, pColor);
+-		} else {
+-			weight = loopFunctions.PheromoneList[i].GetWeight();
+-
+-			if(weight > 0.25 && weight <= 1.0)        // [ 100.0% , 25.0% )
+-				pColor = CColor::GREEN;
+-			else if(weight > 0.05 && weight <= 0.25)  // [  25.0% ,  5.0% )
+-				pColor = CColor::YELLOW;
+-			else                                      // [   5.0% ,  0.0% ]
+-				pColor = CColor::RED;
+-
+-			DrawCylinder(CVector3(x, y, 0.0), CQuaternion(), loopFunctions.FoodRadius, 0.025, pColor);
+-		}
+-	}
++	    for(size_t i = 0; i < loopFunctions.PheromoneList.size(); i++) {
++		       x = loopFunctions.PheromoneList[i].GetLocation().GetX();
++		       y = loopFunctions.PheromoneList[i].GetLocation().GetY();
++
++		       if(loopFunctions.DrawTrails == 1) {
++			          trail  = loopFunctions.PheromoneList[i].GetTrail();
++			          weight = loopFunctions.PheromoneList[i].GetWeight();
++                
++
++             if(weight > 0.25 && weight <= 1.0)        // [ 100.0% , 25.0% )
++                 pColor = trailColor = CColor::GREEN;
++             else if(weight > 0.05 && weight <= 0.25)  // [  25.0% ,  5.0% )
++                 pColor = trailColor = CColor::YELLOW;
++             else                                      // [   5.0% ,  0.0% ]
++                 pColor = trailColor = CColor::RED;
++      
++             CRay3 ray;
++             size_t j = 0;
++      
++             for(j = 1; j < trail.size(); j++) {
++                 ray = CRay3(CVector3(trail[j - 1].GetX(), trail[j - 1].GetY(), 0.01),
++		CVector3(trail[j].GetX(), trail[j].GetY(), 0.01));
++                 
++                 DrawRay(ray, trailColor, 1.0);
++             }
++
++	 DrawCylinder(CVector3(x, y, 0.0), CQuaternion(), loopFunctions.FoodRadius, 0.025, pColor);
++		       } 
++         else {
++			          weight = loopFunctions.PheromoneList[i].GetWeight();
++
++             if(weight > 0.25 && weight <= 1.0)        // [ 100.0% , 25.0% )
++                 pColor = CColor::GREEN;
++             else if(weight > 0.05 && weight <= 0.25)  // [  25.0% ,  5.0% )
++                 pColor = CColor::YELLOW;
++             else                                      // [   5.0% ,  0.0% ]
++                 pColor = CColor::RED;
++      
++             DrawCylinder(CVector3(x, y, 0.0), CQuaternion(), loopFunctions.FoodRadius, 0.025, pColor);
++         }
++ }
+ }
+ 
+ void CPFA_qt_user_functions::DrawTargetRays() {
+diff --git a/source/CPFA/CPFA_qt_user_functions.h b/source/CPFA/CPFA_qt_user_functions.h
+index 25b1f2a..c4cc99c 100644
+--- a/source/CPFA/CPFA_qt_user_functions.h
++++ b/source/CPFA/CPFA_qt_user_functions.h
+@@ -32,7 +32,7 @@ class CPFA_qt_user_functions : public argos::CQTOpenGLUserFunctions {
+ 		void DrawTargetRays();
+ 
+ 		CPFA_loop_functions& loopFunctions;
+-
++ 
+ };
+ 
+-#endif /* CPFA_QT_USER_FUNCTIONS_H */
+\ No newline at end of file
++#endif /* CPFA_QT_USER_FUNCTIONS_H */
