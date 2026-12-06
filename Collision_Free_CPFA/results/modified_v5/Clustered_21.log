@@ -1,0 +1,102 @@
+[INFO] Loaded library "/usr/local/lib/argos3/libargos3plugin_simulator_dynamics3d_srocs.dylib"
+[INFO] Loaded library "/usr/local/lib/argos3/libargos3plugin_simulator_qtopengl.dylib"
+[INFO] Loaded library "/usr/local/lib/argos3/libargos3plugin_simulator_dynamics3d.dylib"
+[INFO] Loaded library "/usr/local/lib/argos3/libargos3core_simulator.dylib"
+[INFO] Loaded library "/usr/local/lib/argos3/libargos3plugin_simulator_pointmass3d.dylib"
+[INFO] Loaded library "/usr/local/lib/argos3/libargos3plugin_simulator_builderbot.dylib"
+[INFO] Loaded library "/usr/local/lib/argos3/libargos3plugin_simulator_media.dylib"
+[INFO] Loaded library "/usr/local/lib/argos3/libargos3plugin_simulator_entities.dylib"
+[INFO] Loaded library "/usr/local/lib/argos3/libargos3plugin_simulator_dynamics3d_floor.dylib"
+[INFO] Loaded library "/usr/local/lib/argos3/libargos3plugin_simulator_footbot.dylib"
+[INFO] Loaded library "/usr/local/lib/argos3/libargos3plugin_simulator_dynamics2d.dylib"
+[INFO] Loaded library "/usr/local/lib/argos3/libargos3plugin_simulator_genericrobot.dylib"
+[INFO] Loaded library "/usr/local/lib/argos3/libargos3plugin_simulator_block.dylib"
+[INFO] Loaded library "/usr/local/lib/argos3/libargos3plugin_simulator_pipuck.dylib"
+[INFO] Loaded library "/usr/local/lib/argos3/libargos3plugin_simulator_drone.dylib"
+[INFO] Loaded library "/usr/local/lib/argos3/libargos3plugin_simulator_spiri.dylib"
+[INFO] Loaded library "/usr/local/lib/argos3/libargos3plugin_simulator_prototype.dylib"
+[INFO] Loaded library "/usr/local/lib/argos3/libargos3plugin_simulator_dynamics3d_magnetism.dylib"
+[INFO] Loaded library "/usr/local/lib/argos3/libargos3plugin_simulator_epuck.dylib"
+[INFO] Loaded library "/usr/local/lib/argos3/libargos3plugin_simulator_eyebot.dylib"
+[INFO] Loaded library "/usr/local/lib/argos3/libargos3plugin_simulator_dynamics3d_gravity.dylib"
+[INFO] Not using threads
+[INFO] Using random seed = 21
+[INFO] Using simulation clock tick = 0.03125
+[INFO] Total experiment length in clock ticks = 23040
+[INFO] Loaded library "./build/source/CPFA/libCPFA_controller.dylib"
+[INFO] Loaded library "./build/source/CPFA/libCPFA_loop_functions.dylib"
+[INFO] The physics engine "dyn2d" will perform 10 iterations per tick (dt = 0.003125 sec)
+NestRadius=0.25
+Number of robots=24
+[INFO] No visualization selected.
+QuadTree Upload: 5 | Total Visits: 5
+QuadTree Upload: 3 | Total Visits: 8
+QuadTree Upload: 6 | Total Visits: 14
+QuadTree Upload: 6 | Total Visits: 20
+QuadTree Upload: 10 | Total Visits: 30
+QuadTree Upload: 13 | Total Visits: 43
+QuadTree Upload: 11 | Total Visits: 54
+QuadTree Upload: 26 | Total Visits: 80
+QuadTree Upload: 1 | Total Visits: 81
+QuadTree Upload: 1 | Total Visits: 82
+QuadTree Upload: 36 | Total Visits: 118
+QuadTree Upload: 38 | Total Visits: 156
+QuadTree Upload: 35 | Total Visits: 191
+QuadTree Upload: 1 | Total Visits: 192
+QuadTree Upload: 40 | Total Visits: 232
+QuadTree Upload: 49 | Total Visits: 281
+QuadTree Upload: 45 | Total Visits: 326
+QuadTree Upload: 49 | Total Visits: 375
+QuadTree Upload: 1 | Total Visits: 376
+QuadTree Upload: 54 | Total Visits: 430
+QuadTree Upload: 35 | Total Visits: 465
+QuadTree Upload: 73 | Total Visits: 538
+QuadTree Upload: 31 | Total Visits: 569
+QuadTree Upload: 68 | Total Visits: 637
+QuadTree Upload: 76 | Total Visits: 713
+QuadTree Upload: 81 | Total Visits: 794
+QuadTree Upload: 2 | Total Visits: 796
+QuadTree Upload: 1 | Total Visits: 797
+QuadTree Upload: 1 | Total Visits: 798
+QuadTree Upload: 2 | Total Visits: 800
+QuadTree Upload: 1 | Total Visits: 801
+QuadTree Destination: -1.5625,-4.0625
+QuadTree Upload: 5 | Total Visits: 806
+QuadTree Upload: 9 | Total Visits: 815
+QuadTree Upload: 3 | Total Visits: 818
+QuadTree Upload: 4 | Total Visits: 822
+QuadTree Destination: -1.5625,-3.4375
+QuadTree Upload: 13 | Total Visits: 835
+QuadTree Upload: 22 | Total Visits: 857
+QuadTree Upload: 15 | Total Visits: 872
+QuadTree Upload: 44 | Total Visits: 916
+QuadTree Upload: 2 | Total Visits: 918
+QuadTree Upload: 13 | Total Visits: 931
+QuadTree Upload: 5 | Total Visits: 936
+QuadTree Upload: 2 | Total Visits: 938
+QuadTree Upload: 1 | Total Visits: 939
+QuadTree Destination: -3.4375,-2.8125
+QuadTree Upload: 10 | Total Visits: 949
+QuadTree Destination: -3.4375,-1.5625
+QuadTree Upload: 31 | Total Visits: 980
+QuadTree Upload: 22 | Total Visits: 1002
+QuadTree Upload: 1 | Total Visits: 1003
+QuadTree Upload: 20 | Total Visits: 1023
+QuadTree Upload: 2 | Total Visits: 1025
+QuadTree Upload: 5 | Total Visits: 1030
+QuadTree Upload: 5 | Total Visits: 1035
+QuadTree Upload: 2 | Total Visits: 1037
+QuadTree Destination: -3.4375,-2.8125
+QuadTree Upload: 2 | Total Visits: 1039
+QuadTree Upload: 24 | Total Visits: 1063
+QuadTree Upload: 10 | Total Visits: 1073
+QuadTree Upload: 2 | Total Visits: 1075
+QuadTree Destination: -2.03125,-3.90625
+QuadTree Upload: 2 | Total Visits: 1077
+QuadTree Destination: -3.4375,-1.5625
+QuadTree Upload: 26 | Total Visits: 1103
+QuadTree Upload: 7 | Total Visits: 1110
+QuadTree Upload: 16 | Total Visits: 1126
+QuadTree Destination: -3.90625,-3.28125
+58.000000, 720.000000, 21
+

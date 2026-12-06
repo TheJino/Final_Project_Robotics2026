@@ -1,0 +1,189 @@
+[1;32m[INFO] Loaded library "[0m[1;32m/usr/local/lib/argos3/libargos3plugin_simulator_dynamics3d_srocs.dylib[0m[1;32m"[0m
+[1;32m[INFO] Loaded library "[0m[1;32m/usr/local/lib/argos3/libargos3plugin_simulator_qtopengl.dylib[0m[1;32m"[0m
+[1;32m[INFO] Loaded library "[0m[1;32m/usr/local/lib/argos3/libargos3plugin_simulator_dynamics3d.dylib[0m[1;32m"[0m
+[1;32m[INFO] Loaded library "[0m[1;32m/usr/local/lib/argos3/libargos3core_simulator.dylib[0m[1;32m"[0m
+[1;32m[INFO] Loaded library "[0m[1;32m/usr/local/lib/argos3/libargos3plugin_simulator_pointmass3d.dylib[0m[1;32m"[0m
+[1;32m[INFO] Loaded library "[0m[1;32m/usr/local/lib/argos3/libargos3plugin_simulator_builderbot.dylib[0m[1;32m"[0m
+[1;32m[INFO] Loaded library "[0m[1;32m/usr/local/lib/argos3/libargos3plugin_simulator_media.dylib[0m[1;32m"[0m
+[1;32m[INFO] Loaded library "[0m[1;32m/usr/local/lib/argos3/libargos3plugin_simulator_entities.dylib[0m[1;32m"[0m
+[1;32m[INFO] Loaded library "[0m[1;32m/usr/local/lib/argos3/libargos3plugin_simulator_dynamics3d_floor.dylib[0m[1;32m"[0m
+[1;32m[INFO] Loaded library "[0m[1;32m/usr/local/lib/argos3/libargos3plugin_simulator_footbot.dylib[0m[1;32m"[0m
+[1;32m[INFO] Loaded library "[0m[1;32m/usr/local/lib/argos3/libargos3plugin_simulator_dynamics2d.dylib[0m[1;32m"[0m
+[1;32m[INFO] Loaded library "[0m[1;32m/usr/local/lib/argos3/libargos3plugin_simulator_genericrobot.dylib[0m[1;32m"[0m
+[1;32m[INFO] Loaded library "[0m[1;32m/usr/local/lib/argos3/libargos3plugin_simulator_block.dylib[0m[1;32m"[0m
+[1;32m[INFO] Loaded library "[0m[1;32m/usr/local/lib/argos3/libargos3plugin_simulator_pipuck.dylib[0m[1;32m"[0m
+[1;32m[INFO] Loaded library "[0m[1;32m/usr/local/lib/argos3/libargos3plugin_simulator_drone.dylib[0m[1;32m"[0m
+[1;32m[INFO] Loaded library "[0m[1;32m/usr/local/lib/argos3/libargos3plugin_simulator_spiri.dylib[0m[1;32m"[0m
+[1;32m[INFO] Loaded library "[0m[1;32m/usr/local/lib/argos3/libargos3plugin_simulator_prototype.dylib[0m[1;32m"[0m
+[1;32m[INFO] Loaded library "[0m[1;32m/usr/local/lib/argos3/libargos3plugin_simulator_dynamics3d_magnetism.dylib[0m[1;32m"[0m
+[1;32m[INFO] Loaded library "[0m[1;32m/usr/local/lib/argos3/libargos3plugin_simulator_epuck.dylib[0m[1;32m"[0m
+[1;32m[INFO] Loaded library "[0m[1;32m/usr/local/lib/argos3/libargos3plugin_simulator_eyebot.dylib[0m[1;32m"[0m
+[1;32m[INFO] Loaded library "[0m[1;32m/usr/local/lib/argos3/libargos3plugin_simulator_dynamics3d_gravity.dylib[0m[1;32m"[0m
+[1;32m[INFO] Not using threads[0m
+[1;32m[INFO] Using random seed = [0m[1;32m1[0m
+[1;32m[INFO] Using simulation clock tick = [0m[1;32m0.03125[0m
+[1;32m[INFO] Total experiment length in clock ticks = [0m[1;32m23040[0m
+[1;32m[INFO] Loaded library "[0m[1;32m./build/source/CPFA/libCPFA_controller.dylib[0m[1;32m"[0m
+[1;32m[INFO] Loaded library "[0m[1;32m./build/source/CPFA/libCPFA_loop_functions.dylib[0m[1;32m"[0m
+[1;32m[INFO] The physics engine "[0m[1;32mdyn2d[0m[1;32m" will perform [0m[1;32m10[0m[1;32m iterations per tick (dt = [0m[1;32m0.003125[0m[1;32m sec)[0m
+[1;32mNestRadius=[0m[1;32m0.25[0m
+[1;32mNumber of robots=[0m[1;32m24[0m
+[1;32m[INFO] No visualization selected.[0m
+[1;32mQuadTree Upload: [0m[1;32m2[0m[1;32m | Total Visits: [0m[1;32m2[0m
+[1;32mQuadTree Upload: [0m[1;32m3[0m[1;32m | Total Visits: [0m[1;32m5[0m
+[1;32mQuadTree Upload: [0m[1;32m1[0m[1;32m | Total Visits: [0m[1;32m6[0m
+[1;32mQuadTree Upload: [0m[1;32m3[0m[1;32m | Total Visits: [0m[1;32m9[0m
+[1;32mQuadTree Destination: [0m[1;32m2.5,-2.5[0m
+[1;32mQuadTree Upload: [0m[1;32m11[0m[1;32m | Total Visits: [0m[1;32m20[0m
+[1;32mQuadTree Destination: [0m[1;32m1.875,0.625[0m
+[1;32mQuadTree Upload: [0m[1;32m12[0m[1;32m | Total Visits: [0m[1;32m32[0m
+[1;32mQuadTree Destination: [0m[1;32m-3.75,-3.75[0m
+[1;32mQuadTree Upload: [0m[1;32m13[0m[1;32m | Total Visits: [0m[1;32m45[0m
+[1;32mQuadTree Destination: [0m[1;32m-1.25,-3.75[0m
+[1;32mQuadTree Destination: [0m[1;32m-3.75,-1.25[0m
+[1;32mQuadTree Upload: [0m[1;32m4[0m[1;32m | Total Visits: [0m[1;32m49[0m
+[1;32mQuadTree Destination: [0m[1;32m-1.875,-1.875[0m
+[1;32mQuadTree Upload: [0m[1;32m4[0m[1;32m | Total Visits: [0m[1;32m53[0m
+[1;32mQuadTree Destination: [0m[1;32m-0.625,-1.875[0m
+[1;32mQuadTree Upload: [0m[1;32m6[0m[1;32m | Total Visits: [0m[1;32m59[0m
+[1;32mQuadTree Destination: [0m[1;32m-0.9375,-0.9375[0m
+[1;32mQuadTree Upload: [0m[1;32m9[0m[1;32m | Total Visits: [0m[1;32m68[0m
+[1;32mQuadTree Destination: [0m[1;32m1.25,-3.75[0m
+[1;32mQuadTree Upload: [0m[1;32m4[0m[1;32m | Total Visits: [0m[1;32m72[0m
+[1;32mQuadTree Destination: [0m[1;32m-3.75,-3.75[0m
+[1;32mQuadTree Upload: [0m[1;32m3[0m[1;32m | Total Visits: [0m[1;32m75[0m
+[1;32mQuadTree Destination: [0m[1;32m-1.25,-3.75[0m
+[1;32mQuadTree Upload: [0m[1;32m1[0m[1;32m | Total Visits: [0m[1;32m76[0m
+[1;32mQuadTree Destination: [0m[1;32m3.75,-3.75[0m
+[1;32mQuadTree Upload: [0m[1;32m13[0m[1;32m | Total Visits: [0m[1;32m89[0m
+[1;32mQuadTree Destination: [0m[1;32m-1.875,-1.875[0m
+[1;32mQuadTree Upload: [0m[1;32m6[0m[1;32m | Total Visits: [0m[1;32m95[0m
+[1;32mQuadTree Destination: [0m[1;32m-0.9375,-0.9375[0m
+[1;32mQuadTree Upload: [0m[1;32m13[0m[1;32m | Total Visits: [0m[1;32m108[0m
+[1;32mQuadTree Destination: [0m[1;32m-3.75,-3.75[0m
+[1;32mQuadTree Upload: [0m[1;32m7[0m[1;32m | Total Visits: [0m[1;32m115[0m
+[1;32mQuadTree Destination: [0m[1;32m0.9375,-2.1875[0m
+[1;32mQuadTree Upload: [0m[1;32m5[0m[1;32m | Total Visits: [0m[1;32m120[0m
+[1;32mQuadTree Destination: [0m[1;32m-1.875,-1.875[0m
+[1;32mQuadTree Upload: [0m[1;32m4[0m[1;32m | Total Visits: [0m[1;32m124[0m
+[1;32mQuadTree Destination: [0m[1;32m-0.9375,-2.1875[0m
+[1;32mQuadTree Upload: [0m[1;32m1[0m[1;32m | Total Visits: [0m[1;32m125[0m
+[1;32mQuadTree Destination: [0m[1;32m-0.9375,-0.9375[0m
+[1;32mQuadTree Upload: [0m[1;32m6[0m[1;32m | Total Visits: [0m[1;32m131[0m
+[1;32mQuadTree Destination: [0m[1;32m-3.75,-3.75[0m
+[1;32mQuadTree Upload: [0m[1;32m2[0m[1;32m | Total Visits: [0m[1;32m133[0m
+[1;32mQuadTree Destination: [0m[1;32m3.75,-3.75[0m
+[1;32mQuadTree Upload: [0m[1;32m4[0m[1;32m | Total Visits: [0m[1;32m137[0m
+[1;32mQuadTree Destination: [0m[1;32m0.9375,-2.1875[0m
+[1;32mQuadTree Destination: [0m[1;32m-1.875,-1.875[0m
+[1;32mQuadTree Upload: [0m[1;32m4[0m[1;32m | Total Visits: [0m[1;32m141[0m
+[1;32mQuadTree Destination: [0m[1;32m0.15625,-1.71875[0m
+[1;32mQuadTree Upload: [0m[1;32m2[0m[1;32m | Total Visits: [0m[1;32m143[0m
+[1;32mQuadTree Destination: [0m[1;32m-3.75,-3.75[0m
+[1;32mQuadTree Upload: [0m[1;32m1[0m[1;32m | Total Visits: [0m[1;32m144[0m
+[1;32mQuadTree Destination: [0m[1;32m-0.9375,-0.9375[0m
+[1;32mQuadTree Upload: [0m[1;32m14[0m[1;32m | Total Visits: [0m[1;32m158[0m
+[1;32mQuadTree Destination: [0m[1;32m-3.125,-0.625[0m
+[1;32mQuadTree Upload: [0m[1;32m9[0m[1;32m | Total Visits: [0m[1;32m167[0m
+[1;32mQuadTree Destination: [0m[1;32m3.75,-3.75[0m
+[1;32mQuadTree Upload: [0m[1;32m11[0m[1;32m | Total Visits: [0m[1;32m178[0m
+[1;32mQuadTree Destination: [0m[1;32m-4.0625,-2.1875[0m
+[1;32mQuadTree Upload: [0m[1;32m21[0m[1;32m | Total Visits: [0m[1;32m199[0m
+[1;32mQuadTree Destination: [0m[1;32m0.9375,-2.1875[0m
+[1;32mQuadTree Upload: [0m[1;32m9[0m[1;32m | Total Visits: [0m[1;32m208[0m
+[1;32mQuadTree Destination: [0m[1;32m-2.1875,-0.3125[0m
+[1;32mQuadTree Upload: [0m[1;32m1[0m[1;32m | Total Visits: [0m[1;32m209[0m
+[1;32mQuadTree Destination: [0m[1;32m0.15625,-1.71875[0m
+[1;32mQuadTree Upload: [0m[1;32m9[0m[1;32m | Total Visits: [0m[1;32m218[0m
+[1;32mQuadTree Destination: [0m[1;32m1.875,-4.375[0m
+[1;32mQuadTree Upload: [0m[1;32m8[0m[1;32m | Total Visits: [0m[1;32m226[0m
+[1;32mQuadTree Destination: [0m[1;32m-2.1875,-4.0625[0m
+[1;32mQuadTree Upload: [0m[1;32m17[0m[1;32m | Total Visits: [0m[1;32m243[0m
+[1;32mQuadTree Destination: [0m[1;32m-4.375,-4.375[0m
+[1;32mQuadTree Upload: [0m[1;32m5[0m[1;32m | Total Visits: [0m[1;32m248[0m
+[1;32mQuadTree Destination: [0m[1;32m-3.125,-4.375[0m
+[1;32mQuadTree Upload: [0m[1;32m2[0m[1;32m | Total Visits: [0m[1;32m250[0m
+[1;32mQuadTree Destination: [0m[1;32m-4.6875,-3.4375[0m
+[1;32mQuadTree Upload: [0m[1;32m8[0m[1;32m | Total Visits: [0m[1;32m258[0m
+[1;32mQuadTree Destination: [0m[1;32m-4.21875,-3.59375[0m
+[1;32mQuadTree Upload: [0m[1;32m7[0m[1;32m | Total Visits: [0m[1;32m265[0m
+[1;32mQuadTree Destination: [0m[1;32m-3.90625,-3.28125[0m
+[1;32mQuadTree Upload: [0m[1;32m3[0m[1;32m | Total Visits: [0m[1;32m268[0m
+[1;32mQuadTree Destination: [0m[1;32m-4.53125,-2.65625[0m
+[1;32mQuadTree Upload: [0m[1;32m1[0m[1;32m | Total Visits: [0m[1;32m269[0m
+[1;32mQuadTree Destination: [0m[1;32m-4.0625,-2.8125[0m
+[1;32mQuadTree Upload: [0m[1;32m6[0m[1;32m | Total Visits: [0m[1;32m275[0m
+[1;32mQuadTree Destination: [0m[1;32m-4.375,-4.375[0m
+[1;32mQuadTree Upload: [0m[1;32m1[0m[1;32m | Total Visits: [0m[1;32m276[0m
+[1;32mQuadTree Destination: [0m[1;32m-3.125,-3.125[0m
+[1;32mQuadTree Upload: [0m[1;32m4[0m[1;32m | Total Visits: [0m[1;32m280[0m
+[1;32mQuadTree Destination: [0m[1;32m-2.1875,-4.0625[0m
+[1;32mQuadTree Upload: [0m[1;32m3[0m[1;32m | Total Visits: [0m[1;32m283[0m
+[1;32mQuadTree Destination: [0m[1;32m-1.875,-3.125[0m
+[1;32mQuadTree Upload: [0m[1;32m8[0m[1;32m | Total Visits: [0m[1;32m291[0m
+[1;32mQuadTree Destination: [0m[1;32m-4.6875,-3.4375[0m
+[1;32mQuadTree Upload: [0m[1;32m1[0m[1;32m | Total Visits: [0m[1;32m292[0m
+[1;32mQuadTree Destination: [0m[1;32m-4.21875,-3.59375[0m
+[1;32mQuadTree Upload: [0m[1;32m10[0m[1;32m | Total Visits: [0m[1;32m302[0m
+[1;32mQuadTree Destination: [0m[1;32m-3.90625,-3.28125[0m
+[1;32mQuadTree Upload: [0m[1;32m11[0m[1;32m | Total Visits: [0m[1;32m313[0m
+[1;32mQuadTree Destination: [0m[1;32m-4.0625,-2.1875[0m
+[1;32mQuadTree Upload: [0m[1;32m5[0m[1;32m | Total Visits: [0m[1;32m318[0m
+[1;32mQuadTree Destination: [0m[1;32m-2.1875,-2.1875[0m
+[1;32mQuadTree Upload: [0m[1;32m3[0m[1;32m | Total Visits: [0m[1;32m321[0m
+[1;32mQuadTree Destination: [0m[1;32m-4.0625,-2.8125[0m
+[1;32mQuadTree Upload: [0m[1;32m1[0m[1;32m | Total Visits: [0m[1;32m322[0m
+[1;32mQuadTree Destination: [0m[1;32m-4.375,-4.375[0m
+[1;32mQuadTree Upload: [0m[1;32m1[0m[1;32m | Total Visits: [0m[1;32m323[0m
+[1;32mQuadTree Destination: [0m[1;32m-3.125,-3.125[0m
+[1;32mQuadTree Upload: [0m[1;32m3[0m[1;32m | Total Visits: [0m[1;32m326[0m
+[1;32mQuadTree Destination: [0m[1;32m1.875,-4.375[0m
+[1;32mQuadTree Upload: [0m[1;32m15[0m[1;32m | Total Visits: [0m[1;32m341[0m
+[1;32mQuadTree Destination: [0m[1;32m-1.71875,-1.40625[0m
+[1;32mQuadTree Upload: [0m[1;32m1[0m[1;32m | Total Visits: [0m[1;32m342[0m
+[1;32mQuadTree Destination: [0m[1;32m-1.875,-3.125[0m
+[1;32mQuadTree Upload: [0m[1;32m6[0m[1;32m | Total Visits: [0m[1;32m348[0m
+[1;32mQuadTree Destination: [0m[1;32m-3.4375,-4.6875[0m
+[1;32mQuadTree Upload: [0m[1;32m2[0m[1;32m | Total Visits: [0m[1;32m350[0m
+[1;32mQuadTree Destination: [0m[1;32m-2.8125,-4.6875[0m
+[1;32mQuadTree Upload: [0m[1;32m13[0m[1;32m | Total Visits: [0m[1;32m363[0m
+[1;32mQuadTree Destination: [0m[1;32m-4.21875,-3.59375[0m
+[1;32mQuadTree Destination: [0m[1;32m-3.90625,-3.28125[0m
+[1;32mQuadTree Upload: [0m[1;32m1[0m[1;32m | Total Visits: [0m[1;32m364[0m
+[1;32mQuadTree Destination: [0m[1;32m-4.0625,-2.8125[0m
+[1;32mQuadTree Upload: [0m[1;32m1[0m[1;32m | Total Visits: [0m[1;32m365[0m
+[1;32mQuadTree Destination: [0m[1;32m-2.1875,-2.1875[0m
+[1;32mQuadTree Upload: [0m[1;32m1[0m[1;32m | Total Visits: [0m[1;32m366[0m
+[1;32mQuadTree Destination: [0m[1;32m-3.125,-3.125[0m
+[1;32mQuadTree Upload: [0m[1;32m2[0m[1;32m | Total Visits: [0m[1;32m368[0m
+[1;32mQuadTree Destination: [0m[1;32m-1.71875,-1.40625[0m
+[1;32mQuadTree Upload: [0m[1;32m13[0m[1;32m | Total Visits: [0m[1;32m381[0m
+[1;32mQuadTree Destination: [0m[1;32m-1.875,-3.125[0m
+[1;32mQuadTree Upload: [0m[1;32m23[0m[1;32m | Total Visits: [0m[1;32m404[0m
+[1;32mQuadTree Destination: [0m[1;32m-4.0625,-4.6875[0m
+[1;32mQuadTree Upload: [0m[1;32m5[0m[1;32m | Total Visits: [0m[1;32m409[0m
+[1;32mQuadTree Destination: [0m[1;32m-3.4375,-4.6875[0m
+[1;32mQuadTree Upload: [0m[1;32m10[0m[1;32m | Total Visits: [0m[1;32m419[0m
+[1;32mQuadTree Destination: [0m[1;32m-1.40625,-1.40625[0m
+[1;32mQuadTree Upload: [0m[1;32m9[0m[1;32m | Total Visits: [0m[1;32m428[0m
+[1;32mQuadTree Destination: [0m[1;32m1.875,-4.375[0m
+[1;32mQuadTree Upload: [0m[1;32m12[0m[1;32m | Total Visits: [0m[1;32m440[0m
+[1;32mQuadTree Destination: [0m[1;32m2.1875,-3.4375[0m
+[1;32mQuadTree Upload: [0m[1;32m11[0m[1;32m | Total Visits: [0m[1;32m451[0m
+[1;32mQuadTree Destination: [0m[1;32m4.375,-4.375[0m
+[1;32mQuadTree Upload: [0m[1;32m8[0m[1;32m | Total Visits: [0m[1;32m459[0m
+[1;32mQuadTree Destination: [0m[1;32m3.125,-3.125[0m
+[1;32mQuadTree Upload: [0m[1;32m4[0m[1;32m | Total Visits: [0m[1;32m463[0m
+[1;32mQuadTree Destination: [0m[1;32m-1.71875,-1.40625[0m
+[1;32mQuadTree Upload: [0m[1;32m27[0m[1;32m | Total Visits: [0m[1;32m490[0m
+[1;32mQuadTree Destination: [0m[1;32m4.6875,-3.4375[0m
+[1;32mQuadTree Upload: [0m[1;32m2[0m[1;32m | Total Visits: [0m[1;32m492[0m
+[1;32mQuadTree Destination: [0m[1;32m-4.0625,-4.6875[0m
+[1;32mQuadTree Upload: [0m[1;32m3[0m[1;32m | Total Visits: [0m[1;32m495[0m
+[1;32mQuadTree Destination: [0m[1;32m0.9375,-1.5625[0m
+[1;32mQuadTree Upload: [0m[1;32m13[0m[1;32m | Total Visits: [0m[1;32m508[0m
+[1;32mQuadTree Destination: [0m[1;32m0.15625,-1.09375[0m
+[1;32mQuadTree Upload: [0m[1;32m7[0m[1;32m | Total Visits: [0m[1;32m515[0m
+[1;32mQuadTree Destination: [0m[1;32m-1.40625,-1.40625[0m
+82.000000, 720.000000, 1
+[0m[0m
